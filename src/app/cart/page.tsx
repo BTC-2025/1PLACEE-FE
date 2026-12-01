@@ -286,18 +286,6 @@ export default function CartPage() {
                       key={item.product.id}
                       className="bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden transition hover:shadow-md"
                     >
-                      {/* Express Header Banner (Matching Image 2 Yellow Express Bar) */}
-                      <div className="bg-[#fee000] px-4 py-1.5 flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <span className="italic font-black text-xs text-gray-900 tracking-wider">
-                            ⚡ express
-                          </span>
-                        </div>
-                        <span className="text-[11px] font-bold text-gray-800">
-                          Guaranteed Delivery
-                        </span>
-                      </div>
-
                       {/* Main Item Content Row */}
                       <div className="p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-start justify-between">
                         {/* Checkbox + Image + Details */}

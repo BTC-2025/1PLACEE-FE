@@ -15,6 +15,7 @@ import {
   Bell,
   Headset,
   Settings,
+  Camera,
   X
 } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
@@ -111,32 +112,36 @@ export const AmazonNavbar: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-50 w-full select-none text-xs font-sans shadow-xs">
-        {/* Tier 1: Top Navbar with requested #e9f4ff light background and increased height */}
-        <div className="bg-[#e9f4ff] pl-3 sm:pl-6 pr-1 sm:pr-2 py-2 flex items-center justify-between h-[64px] sm:h-[64px] border-b border-[#cde2f8] relative">
+        {/* Tier 1: Top Navbar (64px height, #004aad, glassmorphism) */}
+        <div className="bg-[#004aad] pl-3 sm:pl-3 pr-1 sm:pr-2 py-2 flex items-center justify-between h-[64px] sm:h-[64px] border-b border-[#0a0b6e] relative">
           {/* Left Group: 1PLACEE Logo + Location with Name */}
           <div className="flex items-center gap-3.5 sm:gap-4 shrink-0 z-10">
             {/* 1PLACEE Logo - increased height */}
             <Link
               href="/"
-              className="flex items-center hover:opacity-90 transition select-none py-0.5"
+              className="flex items-center  transition select-none py-0.5"
             >
               <img
                 src="/logo.png?v=2"
                 alt="1Placee"
-                className="h-6 sm:h-8 w-auto object-contain drop-shadow-xs"
+                className="px-4 py-1 h-10 sm:h-10 w-auto bg-white rounded-3xl object-contain drop-shadow-xs"
               />
             </Link>
 
-            {/* Location with Icon and Name + Drop Arrow - increased padding and text */}
+            {/* Location with Icon and Name + Drop Arrow */}
             <button
               aria-label="Location"
-              className="group flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#1559ac] border border-[#b8dcfa] shadow-2xs transition-all duration-200 cursor-pointer select-none text-[#1559ac] hover:text-white"
+              style={{
+                height: "33.6px"
+
+              }}
+              className="topnav-glass-btn group flex items-center gap-2 px-3 py-1 rounded-full border shadow-sm cursor-pointer select-none"
             >
-              <MapPin className="w-4.5 h-4 text-[#1559ac] group-hover:text-white stroke-[2.2] shrink-0 transition-colors" />
+              <MapPin className="w-5 h-5 text-white stroke-[2] shrink-0" />
               <div className="flex flex-col text-left leading-tight">
-                <span className="mt-[-1.5px] font-bold text-[10px] sm:text-sm text-[#1e293b] group-hover:text-white truncate max-w-[130px] transition-colors">Chennai, TN</span>
+                <span className="font-bold text-sm sm:text-[15px] text-white truncate max-w-[130px]">Chennai, TN</span>
               </div>
-              <ChevronDown className="w-4 h-4.5 text-[#1559ac] group-hover:text-white shrink-0 ml-0.5 transition-colors" />
+              <ChevronDown className="w-4 h-4 text-white shrink-0 ml-0.5" />
             </button>
           </div>
           {/* Center Group: Eclipse Container with Three Buttons: Home, Categories, Orders */}
@@ -145,30 +150,71 @@ export const AmazonNavbar: React.FC = () => {
             const isHomeActive = pathname === "/" && !isCategoriesActive;
 
             return (
-              <div className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2 bg-[#d7ebfc] p-1.5 rounded-full border border-[#b8dcfa] shadow-2xs z-10 pointer-events-auto">
+              <div
+                style={{
+                  backgroundColor: "rgba(1, 1, 10, 0.14)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
+                  borderColor: "rgba(255, 255, 255, 0.28)",
+                }}
+                className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2 p-1 rounded-full border shadow-sm z-10 pointer-events-auto"
+              >
                 <Link
                   href="/"
-                  className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-[13px] sm:text-sm transition duration-200 cursor-pointer ${isHomeActive
-                    ? "bg-[#1559ac] text-white shadow-sm"
-                    : "text-[#1559ac] hover:bg-white"
+                  style={
+                    isHomeActive
+                      ? {
+                        backgroundColor: "rgba(255, 255, 255, 0.13)",
+                        backdropFilter: "blur(8px)",
+                        WebkitBackdropFilter: "blur(8px)",
+                        border: "1px solid rgba(255, 255, 255, 0.35)",
+                        color: "#ffffff",
+                      }
+                      : undefined
+                  }
+                  className={`px-4 sm:px-5 py-1.5 rounded-full font-bold text-[13px] sm:text-sm transition duration-200 cursor-pointer ${isHomeActive
+                    ? "shadow-sm"
+                    : "center-nav-inactive"
                     }`}
                 >
                   Home
                 </Link>
                 <Link
                   href="/categories"
-                  className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-[13px] sm:text-sm transition duration-200 cursor-pointer ${isCategoriesActive
-                    ? "bg-[#1559ac] text-white shadow-sm"
-                    : "text-[#1559ac] hover:bg-white"
+                  style={
+                    isCategoriesActive
+                      ? {
+                        backgroundColor: "rgba(255, 255, 255, 0.13)",
+                        backdropFilter: "blur(8px)",
+                        WebkitBackdropFilter: "blur(8px)",
+                        border: "1px solid rgba(255, 255, 255, 0.35)",
+                        color: "#ffffff",
+                      }
+                      : undefined
+                  }
+                  className={`px-4 sm:px-5 py-1.5 rounded-full font-bold text-[13px] sm:text-sm transition duration-200 cursor-pointer ${isCategoriesActive
+                    ? "shadow-sm"
+                    : "center-nav-inactive"
                     }`}
                 >
                   Categories
                 </Link>
                 <Link
                   href="/orders"
-                  className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-[13px] sm:text-sm transition duration-200 cursor-pointer ${pathname.startsWith("/orders")
-                    ? "bg-[#1559ac] text-white shadow-sm"
-                    : "text-[#1559ac] hover:bg-white"
+                  style={
+                    pathname.startsWith("/orders")
+                      ? {
+                        backgroundColor: "rgba(255, 255, 255, 0.13)",
+                        backdropFilter: "blur(8px)",
+                        WebkitBackdropFilter: "blur(8px)",
+                        border: "1px solid rgba(255, 255, 255, 0.35)",
+                        color: "#ffffff",
+                      }
+                      : undefined
+                  }
+                  className={`px-4 sm:px-5 py-1.5 rounded-full font-bold text-[13px] sm:text-sm transition duration-200 cursor-pointer ${pathname.startsWith("/orders")
+                    ? "shadow-sm"
+                    : "center-nav-inactive"
                     }`}
                 >
                   Orders
@@ -186,7 +232,7 @@ export const AmazonNavbar: React.FC = () => {
                   onSubmit={handleSearchSubmit}
                   className="flex items-center bg-white rounded-full px-3.5 py-1.5 shadow-md w-48 sm:w-64 md:w-66 max-w-[249px] border border-[#b8dcfa] animate-in fade-in zoom-in-95 duration-200"
                 >
-                  <Search className="w-4.5 h-4.5 text-[#1559ac] mr-2 shrink-0 stroke-[2.2]" />
+                  <Search className="w-3.5 h-3.5 text-[#1559ac] mr-2 shrink-0 stroke-[2.2]" />
                   <input
                     id="main-search-input"
                     type="text"
@@ -202,9 +248,10 @@ export const AmazonNavbar: React.FC = () => {
                   onClick={() => setIsSearchOpen(true)}
                   aria-label="Open Search"
                   title="Search 1PLACE..."
-                  className="group w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-white/90 hover:bg-[#1559ac] border border-[#b8dcfa] shadow-2xs text-[#1559ac] hover:text-white transition-all duration-200 cursor-pointer"
+                  style={{ height: "33.6px", width: "33.6px" }}
+                  className="topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer"
                 >
-                  <Search className="w-5 h-5 text-[#1559ac] group-hover:text-white stroke-[2] transition-colors" />
+                  <Search className="w-5 h-5 text-white stroke-[2]" />
                 </button>
               )}
             </div>
@@ -213,11 +260,18 @@ export const AmazonNavbar: React.FC = () => {
             <button
               aria-label="Notifications"
               title="Notifications"
-              className="group w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-white/90 hover:bg-[#1559ac] border border-[#b8dcfa] shadow-2xs text-[#1559ac] hover:text-white transition-all duration-200 cursor-pointer relative"
+              style={{ height: "33.6px", width: "33.6px" }}
+              className="topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer relative"
             >
-              <Bell className="w-5 h-5 text-[#1559ac] group-hover:text-white stroke-[2] transition-colors" />
+              <Bell className="w-5 h-5 text-white stroke-[2]" />
               {/* Subtle active notification dot */}
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ff9900] ring-2 ring-white group-hover:ring-[#1559ac] transition-all" />
+              <span style={{
+                backgroundColor: "rgba(255, 255, 255, 0.45)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+                border: "1px solid rgba(255, 255, 255, 0.45)",
+                color: "#ffffff",
+              }} className="absolute -top-1 -right-1 font-black text-[10px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">1</span>
             </button>
 
             {/* Wishlist Link Button with Live Counter Badge */}
@@ -225,12 +279,19 @@ export const AmazonNavbar: React.FC = () => {
               href="/wishlist"
               aria-label="Wishlist"
               title="Wishlist"
-              className="group w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-white/90 hover:bg-[#1559ac] border border-[#b8dcfa] shadow-2xs text-[#1559ac] hover:text-white transition-all duration-200 cursor-pointer relative"
+              style={{ height: "33.6px", width: "33.6px" }}
+              className="topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer relative"
             >
-              <Heart className="w-5 h-5 text-[#1559ac] group-hover:text-white stroke-[2] fill-transparent group-hover:fill-white transition-all" />
+              <Heart className="w-5 h-5 text-white stroke-[2]" />
               {mounted && totalWishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-rose-500 text-white font-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow">
-                  {totalWishlistCount}
+                <span style={{
+                  backgroundColor: "rgba(255, 255, 255, 0.25)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
+                  border: "1px solid rgba(255, 255, 255, 0.45)",
+                  color: "#ffffff",
+                }} className="absolute -top-1 -right-1 text-[10px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">
+                  {totalWishlistCount}1
                 </span>
               )}
             </Link>
@@ -240,11 +301,12 @@ export const AmazonNavbar: React.FC = () => {
               href="/cart"
               aria-label="Cart"
               title="Cart"
-              className="group w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-white/90 hover:bg-[#1559ac] border border-[#b8dcfa] shadow-2xs text-[#1559ac] hover:text-white transition-all duration-200 cursor-pointer relative"
+              style={{ height: "33.6px", width: "33.6px" }}
+              className="topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer relative"
             >
               <svg
                 viewBox="0 0 24 24"
-                className="w-5 h-5 text-[#1559ac] group-hover:text-white transition-colors"
+                className="w-5 h-5 text-white"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -259,7 +321,13 @@ export const AmazonNavbar: React.FC = () => {
                 <circle cx="17.5" cy="19.5" r="1.5" fill="currentColor" stroke="none" />
               </svg>
               {mounted && totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#ff9900] text-black font-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow">
+                <span style={{
+                  backgroundColor: "rgba(255, 255, 255, 0.35)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
+                  border: "1px solid rgba(255, 255, 255, 0.45)",
+                  color: "#ffffff",
+                }} className="absolute -top-1 -right-1  text-[10px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">
                   {totalItems}
                 </span>
               )}
@@ -270,83 +338,123 @@ export const AmazonNavbar: React.FC = () => {
               <button
                 onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                 aria-label="Profile"
-                className="group flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/90 hover:bg-[#1559ac] border border-[#b8dcfa] shadow-2xs text-[#1e293b] hover:text-white transition-all duration-200 cursor-pointer select-none"
+                style={{ height: "33.6px" }}
+                className={`topnav-glass-btn group flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border shadow-sm cursor-pointer select-none ${isProfileMenuOpen ? "is-active" : ""}`}
               >
-                <div className="w-6 h-6 rounded-full bg-[#1559ac] group-hover:bg-white text-white group-hover:text-[#1559ac] flex items-center justify-center font-bold text-xs shadow-xs transition-colors">
+                <div className="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                   <User className="w-3.5 h-3.5" />
                 </div>
-                <div className="flex flex-col text-left leading-tight hidden sm:flex">
-                  <span className="mt-[-1.5px] font-bold text-[10px] sm:text-sm text-[#1e293b] group-hover:text-white  max-w-[85px] transition-colors">Vinothkumar</span>
+                <div className="flex flex-col text-left leading-tight  sm:flex">
+                  <span className="font-bold text-xs sm:text-sm text-white max-w-[85px]">Vinothkumar</span>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-[#1559ac] group-hover:text-white transition-all duration-200" />
+                <ChevronDown className="w-3.5 h-3.5 text-white transition-all duration-200" />
               </button>
 
               {/* Profile Dropdown Menu */}
               {isProfileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl py-2 border border-gray-100 z-50 text-gray-800 animate-in fade-in zoom-in-95 duration-150">
+                <div
+                  style={{ width: "280px" }}
+                  className="absolute right-0 mt-2 bg-white rounded-3xl shadow-2xl border border-slate-200 z-50 text-slate-800 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                >
+                  {/* Top Avatar + Name + Email + Manage your account */}
+                  <div className="px-5 pt-6 pb-5 flex flex-col items-center text-center border-b border-slate-100">
+                    <div className="relative mb-3">
+                      <div
+                        style={{ backgroundColor: "#1a73e8", color: "#ffffff" }}
+                        className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-black shadow-sm"
+                      >
+                        V
+                      </div>
+                      <span
+                        style={{ top: "-2px", right: "-2px" }}
+                        className="absolute w-6 h-6 rounded-full bg-white border border-slate-200 shadow-xs flex items-center justify-center text-slate-600"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
 
-                  <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50/70">
-                    <p className="text-[11px] text-gray-500 font-medium">Signed in as</p>
-                    <p className="text-xs font-bold text-gray-900 truncate">vinothkumar@1place.in</p>
-                  </div>
-                  <div className="py-1">
+                    <p className="text-base font-black text-slate-900 leading-tight">
+                      Vinothkumar
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      vinothkumar@1place.in
+                    </p>
+
                     <Link
-                      href="#"
-                      className="flex items-center px-4 py-2 text-xs font-semibold hover:bg-blue-50 hover:text-[#1559ac] transition"
-                    >
-                      Your Profile
-                    </Link>
-                    <Link
-                      href="#"
-                      className="flex items-center px-4 py-2 text-xs font-semibold hover:bg-blue-50 hover:text-[#1559ac] transition"
-                    >
-                      Your Orders
-                    </Link>
-                    <Link
-                      href="#"
-                      className="flex items-center px-4 py-2 text-xs font-semibold hover:bg-blue-50 hover:text-[#1559ac] transition"
-                    >
-                      Wishlist & Saved
-                    </Link>
-                    <Link
-                      href="#"
-                      className="flex items-center px-4 py-2 text-xs font-semibold hover:bg-blue-50 hover:text-[#1559ac] transition"
-                    >
-                      Account Settings
-                    </Link>
-                  </div>
-                  <div className="border-t border-gray-100 pt-1">
-                    <button
+                      href="/settings"
                       onClick={() => setIsProfileMenuOpen(false)}
-                      className="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 transition cursor-pointer"
+                      className="mt-4 px-5 py-2 rounded-full border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center gap-2 transition"
                     >
-                      Sign Out
+                      <User className="w-3.5 h-3.5 text-slate-600" />
+                      <span>Manage your account</span>
+                    </Link>
+                  </div>
+
+                  {/* Middle Actions */}
+                  <div className="py-2 border-b border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setIsProfileMenuOpen(false)}
+                      className="w-full px-5 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-3 cursor-pointer transition"
+                    >
+                      <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="8.5" cy="7" r="4" />
+                        <line x1="20" y1="8" x2="20" y2="14" />
+                        <line x1="23" y1="11" x2="17" y2="11" />
+                      </svg>
+                      <span>Add another account</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsProfileMenuOpen(false)}
+                      className="w-full px-5 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-3 cursor-pointer transition"
+                    >
+                      <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>Sign out of all accounts</span>
+                    </button>
+                  </div>
+
+                  {/* Bottom Sign Out */}
+                  <div className="py-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsProfileMenuOpen(false)}
+                      className="w-full px-5 py-2.5 text-center text-xs font-black text-rose-600 hover:bg-rose-50 flex items-center justify-center gap-2 cursor-pointer transition"
+                    >
+                      <svg className="w-4 h-4 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>Sign out</span>
                     </button>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Vertical Divider Line with width align matching quick filter: moved 1px right */}
-            <div className="h-7 w-[1.5px] bg-[#b8dcfa] ml-0.5 mr-1" />
+            {/* Vertical Divider Line */}
+            <div className="h-7 w-[1.5px] bg-white/30 ml-0.5 mr-1" />
 
-            {/* Equalizer / Control Sliders Icon Button with the exact uploaded image inside round container */}
+            {/* Equalizer / Control Sliders Icon Button */}
             <button
               onClick={toggleQuickSidebar}
               aria-label="Preferences & Quick Settings"
               title="Preferences & Quick Filters"
-              className={`group w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border shadow-2xs transition-all duration-200 cursor-pointer overflow-hidden mr-0.2 sm:mr-0.5 ${isQuickBarOpen
-                ? "bg-[#1559ac] border-[#1559ac] ring-2 ring-[#b8dcfa]"
-                : "bg-white/90 hover:bg-[#1559ac] border-[#b8dcfa]"
-                }`}
+              style={{ height: "33.6px", width: "33.6px" }}
+              className={`topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer overflow-hidden mr-0.5 ${isQuickBarOpen ? "is-active" : ""}`}
             >
               <img
                 src="/equalizer-icon.png"
                 alt="Quick Settings"
-                className={`w-5 h-5 object-contain transition-all duration-200 ${isQuickBarOpen
-                  ? "brightness-0 invert"
-                  : "group-hover:brightness-0 group-hover:invert"
-                  }`}
+                style={{ filter: "brightness(0) invert(1)" }}
+                className="w-5 h-5 object-contain"
               />
             </button>
           </div>
@@ -407,20 +515,31 @@ export const AmazonNavbar: React.FC = () => {
             {/* Help & Support Customer Care Headset Button with Word */}
             <button
               aria-label="Help & Support"
-              className="flex items-center gap-1.5 text-gray-600 hover:text-[#1559ac] hover:bg-gray-100 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select-none"
+              className="flex items-center gap-1.5 bg-white text-gray-600 hover:text-white hover:bg-[#004aad] px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select group"
             >
-              <Headset className="w-4 h-4 text-gray-600 group-hover:text-[#1559ac] stroke-[2.2]" />
+              <Headset className="w-4 h-4 text-gray-600 group-hover:text-white stroke-[2.2]" />
               <span className="hidden sm:inline">Help&Support</span>
             </button>
 
-            {/* Settings Button with Word */}
-            <button
+            {/* Settings Link */}
+            <Link
+              href="/settings"
               aria-label="Settings"
-              className="flex items-center gap-1.5 text-gray-600 hover:text-[#1559ac] hover:bg-gray-100 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select-none"
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select-none group ${
+                pathname.startsWith("/settings")
+                  ? "bg-[#004aad] text-white"
+                  : "bg-white text-gray-600 hover:text-white hover:bg-[#004aad]"
+              }`}
             >
-              <Settings className="w-4 h-4 text-gray-600 group-hover:text-[#1559ac] stroke-[2]" />
+              <Settings
+                className={`w-4 h-4 stroke-[2.2] ${
+                  pathname.startsWith("/settings")
+                    ? "text-white"
+                    : "text-gray-600 group-hover:text-[#feffff]"
+                }`}
+              />
               <span className="hidden sm:inline">Settings</span>
-            </button>
+            </Link>
           </div>
         </div>
       </header >

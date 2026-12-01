@@ -14,11 +14,44 @@ body {
   overflow-x: hidden;
 }
 
+/* Topnav Glassmorphism Buttons */
+.topnav-glass-btn {
+  background-color: rgba(255, 255, 255, 0.13) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease !important;
+}
+
+.topnav-glass-btn:hover {
+  background-color: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+
+.topnav-glass-btn:active,
+.topnav-glass-btn.is-active {
+
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.center-nav-inactive {
+  color: rgba(255, 255, 255, 0.858) !important;
+  transition: color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.center-nav-inactive:hover {
+  color: #ffffff !important;
+}
+
 /* Hide default browser vertical & horizontal scrollbar across all browsers while allowing scrolling */
 html,
 body {
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important; /* IE and Edge */
+  scrollbar-width: none !important;
+  /* Firefox */
+  -ms-overflow-style: none !important;
+  /* IE and Edge */
 }
 
 html::-webkit-scrollbar,
@@ -35,9 +68,10 @@ body::-webkit-scrollbar,
   width: 0 !important;
   height: 0 !important;
 }
+
 .no-scrollbar {
-  -ms-overflow-style: none !important;  /* IE and Edge */
-  scrollbar-width: none !important;  /* Firefox */
+  -ms-overflow-style: none !important;
+  /* IE and Edge */
+  scrollbar-width: none !important;
+  /* Firefox */
 }
-
-
