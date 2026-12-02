@@ -24,6 +24,8 @@ export interface ContactItem {
   email: string;
   phone?: string;
   role?: string;
+  dob?: string;
+  address?: string;
   avatar?: string;
   badge?: string;
   badgeType?: "bit-tool" | "bnx-mail";
@@ -32,6 +34,7 @@ export interface ContactItem {
 export const ContactsPanel: React.FC = () => {
   const { activePanel, closePanel } = useQuickSidebarStore();
   const [searchQuery, setSearchQuery] = useState("");
+  const [showBirthdayList, setShowBirthdayList] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<ContactItem | null>(null);
 
@@ -70,6 +73,8 @@ export const ContactsPanel: React.FC = () => {
   const [emailAddress, setEmailAddress] = useState("");
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState("");
+  const [dob, setDob] = useState("");
+  const [address, setAddress] = useState("");
   const [avatar, setAvatar] = useState("");
 
   // Form states for editing contact
@@ -77,6 +82,8 @@ export const ContactsPanel: React.FC = () => {
   const [editEmail, setEditEmail] = useState("");
   const [editPhone, setEditPhone] = useState("");
   const [editRole, setEditRole] = useState("");
+  const [editDob, setEditDob] = useState("");
+  const [editAddress, setEditAddress] = useState("");
   const [editAvatar, setEditAvatar] = useState("");
 
   if (activePanel !== "users") return null;
@@ -86,6 +93,8 @@ export const ContactsPanel: React.FC = () => {
     setEmailAddress("");
     setPhone("");
     setRole("");
+    setDob("");
+    setAddress("");
     setAvatar("");
     setAddImageMode("local");
     setEditingContact(null);
@@ -98,6 +107,8 @@ export const ContactsPanel: React.FC = () => {
     setEditEmail(contact.email);
     setEditPhone(contact.phone || "");
     setEditRole(contact.role || "");
+    setEditDob(contact.dob || "");
+    setEditAddress(contact.address || "");
     setEditAvatar(contact.avatar || "");
     setEditImageMode(contact.avatar?.startsWith("data:") ? "local" : "url");
     setIsAddModalOpen(false);
@@ -130,14 +141,16 @@ export const ContactsPanel: React.FC = () => {
 
   const handleSaveNewContact = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !emailAddress.trim()) return;
+    if (!fullName.trim() || !emailAddress.trim() || !phone.trim()) return;
 
     const newContact: ContactItem = {
       id: Date.now().toString(),
       name: fullName.trim(),
       email: emailAddress.trim(),
-      phone: phone.trim() || undefined,
+      phone: phone.trim(),
       role: role.trim() || undefined,
+      dob: dob.trim() || undefined,
+      address: address.trim() || undefined,
       avatar: avatar.trim() || undefined,
       badge: emailAddress.includes("bnxmail") ? "BNX MAIL" : "BIT TOOL",
       badgeType: emailAddress.includes("bnxmail") ? "bnx-mail" : "bit-tool",
@@ -149,7 +162,7 @@ export const ContactsPanel: React.FC = () => {
 
   const handleSaveEditedContact = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingContact || !editName.trim() || !editEmail.trim()) return;
+    if (!editingContact || !editName.trim() || !editEmail.trim() || !editPhone.trim()) return;
 
     setContacts((prev) =>
       prev.map((c) => {
@@ -158,8 +171,10 @@ export const ContactsPanel: React.FC = () => {
             ...c,
             name: editName.trim(),
             email: editEmail.trim(),
-            phone: editPhone.trim() || undefined,
+            phone: editPhone.trim(),
             role: editRole.trim() || undefined,
+            dob: editDob.trim() || undefined,
+            address: editAddress.trim() || undefined,
             avatar: editAvatar.trim() || undefined,
             badge: editEmail.includes("bnxmail") ? "BNX MAIL" : "BIT TOOL",
             badgeType: editEmail.includes("bnxmail") ? "bnx-mail" : "bit-tool",
@@ -179,7 +194,22 @@ export const ContactsPanel: React.FC = () => {
       (c.phone && c.phone.includes(q)) ||
       (c.role && c.role.toLowerCase().includes(q))
     );
-  });
+  })
+  .sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
+  );
+
+  const todayMonthDay = (() => {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    return `${mm}-${dd}`;
+  })();
+
+  const isBirthdayToday = (c: ContactItem) =>
+    Boolean(c.dob && c.dob.slice(5, 10) === todayMonthDay);
+
+  const birthdayContacts = filteredContacts.filter(isBirthdayToday);
 
   return (
     <aside
@@ -221,6 +251,44 @@ export const ContactsPanel: React.FC = () => {
 
       <div className="p-4 sm:p-5 flex flex-col gap-4 flex-1">
 
+        {/* Top Today Birthday Badge + Expandable Birthday Contacts List */}
+        {birthdayContacts.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => setShowBirthdayList((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold transition cursor-pointer shadow-2xs"
+              >
+                <span>🎂</span>
+                <span>
+                  Today Birthday{birthdayContacts.length > 1 ? ` (${birthdayContacts.length})` : ""}
+                </span>
+              </button>
+            </div>
+
+            {showBirthdayList && (
+              <div className="relative rounded-xl bg-amber-50 border border-amber-200 p-3 pr-8 flex flex-col gap-2 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setShowBirthdayList(false)}
+                  aria-label="Close birthday list"
+                  className="absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 flex items-center justify-center transition cursor-pointer"
+                >
+                  <X className="w-3 h-3 stroke-[2.5]" />
+                </button>
+                {birthdayContacts.map((c) => (
+                  <div key={c.id} className="flex items-center gap-2 text-xs text-amber-950">
+                    <span>🎂</span>
+                    <span className="font-bold">{c.name}</span>
+                    {c.phone && <span className="text-amber-700">({c.phone})</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Search Input Bar - Fixed overlapping placeholder with flex container */}
         <div className="w-full flex items-center gap-2.5 bg-white border border-[#e2e8f0] rounded-xl px-3.5 py-2 focus-within:border-[#2563eb] focus-within:ring-1 focus-within:ring-[#2563eb] transition shadow-2xs">
           <Search className="w-4 h-4 text-gray-400 shrink-0" />
@@ -237,6 +305,7 @@ export const ContactsPanel: React.FC = () => {
         <div className="flex flex-col gap-3 pt-1">
           {filteredContacts.map((contact) => (
             <div
+              id={`contact-card-${contact.id}`}
               key={contact.id}
               className="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 sm:p-4 shadow-2xs hover:shadow-xs transition flex flex-col gap-2 relative group"
             >
@@ -263,6 +332,7 @@ export const ContactsPanel: React.FC = () => {
                       }`}
                   >
                     {contact.name}
+                    {isBirthdayToday(contact) ? " 🎂" : ""}
                   </span>
                 </div>
 
@@ -486,14 +556,15 @@ export const ContactsPanel: React.FC = () => {
                 />
               </div>
 
-              {/* Phone + Role Row */}
+              {/* Phone * + Role Row */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-bold text-[#0f172a]">
-                    Phone
+                    Phone *
                   </label>
                   <input
                     type="tel"
+                    required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+1 234 567 890"
@@ -510,6 +581,34 @@ export const ContactsPanel: React.FC = () => {
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     placeholder="e.g. Supplier"
+                    className="w-full bg-white border border-[#e2e8f0] rounded-xl px-3 py-2 text-xs sm:text-[13px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#2563eb] transition"
+                  />
+                </div>
+              </div>
+
+              {/* Date of Birth (Optional) + Address (Optional) */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-[#0f172a]">
+                    Date of Birth <span className="text-[10px] font-normal text-gray-400">(Optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={dob}
+                    onChange={(e) => setDob(e.target.value)}
+                    className="w-full bg-white border border-[#e2e8f0] rounded-xl px-3 py-2 text-xs sm:text-[13px] text-gray-800 focus:outline-none focus:border-[#2563eb] transition"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-[#0f172a]">
+                    Address <span className="text-[10px] font-normal text-gray-400">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="City / Street"
                     className="w-full bg-white border border-[#e2e8f0] rounded-xl px-3 py-2 text-xs sm:text-[13px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#2563eb] transition"
                   />
                 </div>
@@ -678,14 +777,15 @@ export const ContactsPanel: React.FC = () => {
                 />
               </div>
 
-              {/* Phone + Role Row */}
+              {/* Phone * + Role Row */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-bold text-[#0f172a]">
-                    Phone
+                    Phone *
                   </label>
                   <input
                     type="tel"
+                    required
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
                     placeholder="9876543210"
@@ -702,6 +802,34 @@ export const ContactsPanel: React.FC = () => {
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value)}
                     placeholder="partner"
+                    className="w-full bg-[#f8fbff] border border-[#e2e8f0] rounded-xl px-3 py-2 text-xs sm:text-[13px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#2563eb] transition"
+                  />
+                </div>
+              </div>
+
+              {/* Date of Birth (Optional) + Address (Optional) */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-[#0f172a]">
+                    Date of Birth <span className="text-[10px] font-normal text-gray-400">(Optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={editDob}
+                    onChange={(e) => setEditDob(e.target.value)}
+                    className="w-full bg-[#f8fbff] border border-[#e2e8f0] rounded-xl px-3 py-2 text-xs sm:text-[13px] text-gray-800 focus:outline-none focus:border-[#2563eb] transition"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-[#0f172a]">
+                    Address <span className="text-[10px] font-normal text-gray-400">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={editAddress}
+                    onChange={(e) => setEditAddress(e.target.value)}
+                    placeholder="City / Street"
                     className="w-full bg-[#f8fbff] border border-[#e2e8f0] rounded-xl px-3 py-2 text-xs sm:text-[13px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#2563eb] transition"
                   />
                 </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Heart, Star, ShoppingCart, ShieldCheck } from "lucide-react";
 import { PERFUMES_PRODUCTS } from "@/data/perfumesData";
@@ -10,6 +10,8 @@ import { toWishlistProduct } from "@/lib/wishlistHelper";
 export const PerfumesSection: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toggleWishlist, isInWishlist } = useWishlistStore();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -92,10 +94,10 @@ export const PerfumesSection: React.FC = () => {
                   }}
                   aria-label="Add to wishlist"
                   className={`absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-white/80 hover:bg-white flex items-center justify-center transition shadow-2xs cursor-pointer ${
-                    isInWishlist(product.id) ? "text-red-500" : "text-gray-400 hover:text-red-500"
+                    (mounted && isInWishlist(product.id)) ? "text-red-500" : "text-gray-400 hover:text-red-500"
                   }`}
                 >
-                  <Heart className={`w-3.5 h-3.5 ${isInWishlist(product.id) ? "fill-red-500" : ""}`} />
+                  <Heart className={`w-3.5 h-3.5 ${(mounted && isInWishlist(product.id)) ? "fill-red-500" : ""}`} />
                 </button>
 
                 {/* Product Image Area - Compact Height */}

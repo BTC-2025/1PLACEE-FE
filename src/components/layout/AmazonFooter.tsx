@@ -31,7 +31,7 @@ export const AmazonFooter: React.FC = () => {
   return (
     <footer className="w-full text-gray-800 select-none mt-10 font-sans">
       {/* Main Footer Container with #e9f4ff background */}
-      <div className="bg-[#e9f4ff] py-12 px-4 sm:px-8 lg:px-14 border-t border-[#cde2f8]">
+      <div className="bg-[#f6f7f9] py-12 px-4 sm:px-8 lg:px-14 border-t border-[#eaecf5]">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
 
           {/* Column 1: Brand Info, About & Newsletter (4 cols) */}
@@ -65,12 +65,12 @@ export const AmazonFooter: React.FC = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter Your Email"
                   required
-                  className="w-full bg-white text-gray-800 placeholder-gray-400 text-xs px-4 py-2.5 rounded-l-md outline-none border border-[#b8dcfa] focus:border-[#1559ac] transition shadow-2xs"
+                  className="w-full bg-white text-gray-800 placeholder-gray-400 text-xs px-4 py-2.5 rounded-l-md outline-none border border-[#b8dcfa] focus:border-[#004aad] transition shadow-2xs"
                 />
                 <button
                   type="submit"
                   aria-label="Subscribe"
-                  className="bg-[#1559ac] hover:bg-[#0d4285] text-white px-4 py-2.5 rounded-r-md flex items-center justify-center font-bold transition duration-200 cursor-pointer shrink-0 shadow-sm"
+                  className="bg-[#004aad] hover:bg-[#004aad] text-white px-4 py-2.5 rounded-r-md flex items-center justify-center font-bold transition duration-200 cursor-pointer shrink-0 shadow-sm"
                 >
                   <Send className="w-4 h-4 fill-white" />
                 </button>
@@ -90,7 +90,7 @@ export const AmazonFooter: React.FC = () => {
                 <a
                   href="#"
                   aria-label="Facebook"
-                  className="w-8 h-8 rounded-full bg-white hover:bg-[#1559ac] text-[#1559ac] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
+                  className="w-8 h-8 rounded-full bg-white hover:bg-[#004aad] text-[#004aad] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
                 >
                   f
                 </a>
@@ -98,7 +98,7 @@ export const AmazonFooter: React.FC = () => {
                 <a
                   href="#"
                   aria-label="Twitter X"
-                  className="w-8 h-8 rounded-full bg-white hover:bg-[#1559ac] text-[#1559ac] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
+                  className="w-8 h-8 rounded-full bg-white hover:bg-[#004aad] text-[#004aad] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
                 >
                   𝕏
                 </a>
@@ -106,7 +106,7 @@ export const AmazonFooter: React.FC = () => {
                 <a
                   href="#"
                   aria-label="LinkedIn"
-                  className="w-8 h-8 rounded-full bg-white hover:bg-[#1559ac] text-[#1559ac] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
+                  className="w-8 h-8 rounded-full bg-white hover:bg-[#004aad] text-[#004aad] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
                 >
                   in
                 </a>
@@ -114,7 +114,7 @@ export const AmazonFooter: React.FC = () => {
                 <a
                   href="#"
                   aria-label="Instagram"
-                  className="w-8 h-8 rounded-full bg-white hover:bg-[#1559ac] text-[#1559ac] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
+                  className="w-8 h-8 rounded-full bg-white hover:bg-[#004aad] text-[#004aad] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
                 >
                   📷
                 </a>
@@ -122,7 +122,7 @@ export const AmazonFooter: React.FC = () => {
                 <a
                   href="#"
                   aria-label="YouTube"
-                  className="w-8 h-8 rounded-full bg-white hover:bg-[#1559ac] text-[#1559ac] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
+                  className="w-8 h-8 rounded-full bg-white hover:bg-[#004aad] text-[#004aad] hover:text-white border border-[#b8dcfa] flex items-center justify-center transition duration-200 shadow-2xs text-xs font-bold"
                 >
                   ▶
                 </a>
@@ -132,53 +132,53 @@ export const AmazonFooter: React.FC = () => {
 
           {/* Column 2: Online Shopping (2 cols) */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-bold text-sm text-[#1559ac] tracking-wide border-b border-[#cde2f8] pb-2">
+            <h3 className="font-bold text-sm text-[#004aad] tracking-wide border-b border-[#cde2f8] pb-2">
               Online Shopping
             </h3>
             <ul className="space-y-2 text-xs text-gray-600">
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Beauty Week</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Pre Owned Mobiles</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Clearance Sale</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Super Fest</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Techverse</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Fragrance Fiesta</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Mobiles & Tablets</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Pre Owned Laptops</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Gaming & Accessories</Link></li>
-              <li><Link href="/categories" className="hover:text-[#1559ac] transition">Laptops & Computers</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Beauty Week</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Pre Owned Mobiles</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Clearance Sale</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Super Fest</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Techverse</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Fragrance Fiesta</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Mobiles & Tablets</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Pre Owned Laptops</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Gaming & Accessories</Link></li>
+              <li><Link href="/categories" className="hover:text-[#004aad] transition">Laptops & Computers</Link></li>
             </ul>
           </div>
 
           {/* Column 3: Customer Policies (2 cols) */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-bold text-sm text-[#1559ac] tracking-wide border-b border-[#cde2f8] pb-2">
+            <h3 className="font-bold text-sm text-[#004aad] tracking-wide border-b border-[#cde2f8] pb-2">
               Customer Policies
             </h3>
             <ul className="space-y-2 text-xs text-gray-600">
-              <li><Link href="#" className="hover:text-[#1559ac] transition">About 1PLACE</Link></li>
-              <li><Link href="#" className="hover:text-[#1559ac] transition">Contact Us</Link></li>
-              <li><Link href="#" className="hover:text-[#1559ac] transition">Terms and Conditions</Link></li>
-              <li><Link href="#" className="hover:text-[#1559ac] transition">FAQs</Link></li>
-              <li><Link href="#" className="hover:text-[#1559ac] transition">Privacy Policy</Link></li>
-              <li><Link href="#" className="hover:text-[#1559ac] transition">Return and Replacement Policy</Link></li>
-              <li><Link href="#" className="hover:text-[#1559ac] transition">100% Purchase Protection</Link></li>
-              <li><Link href="#" className="hover:text-[#1559ac] transition">Shipping & Delivery</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">About 1PLACE</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">Contact Us</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">Terms and Conditions</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">FAQs</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">Privacy Policy</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">Return and Replacement Policy</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">100% Purchase Protection</Link></li>
+              <li><Link href="#" className="hover:text-[#004aad] transition">Shipping & Delivery</Link></li>
             </ul>
 
             <div className="pt-4">
-              <h3 className="font-bold text-sm text-[#1559ac] tracking-wide border-b border-[#cde2f8] pb-2 mb-2">
+              <h3 className="font-bold text-sm text-[#004aad] tracking-wide border-b border-[#cde2f8] pb-2 mb-2">
                 Useful Links
               </h3>
               <ul className="space-y-2 text-xs text-gray-600">
-                <li><Link href="#" className="hover:text-[#1559ac] transition">Sell With Us</Link></li>
-                <li><Link href="#" className="hover:text-[#1559ac] transition">Blogs & News</Link></li>
+                <li><Link href="#" className="hover:text-[#004aad] transition">Sell With Us</Link></li>
+                <li><Link href="#" className="hover:text-[#004aad] transition">Blogs & News</Link></li>
               </ul>
             </div>
           </div>
 
           {/* Column 4: Customer Support & App Downloads (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
-            <h3 className="font-bold text-sm text-[#1559ac] tracking-wide border-b border-[#cde2f8] pb-2">
+            <h3 className="font-bold text-sm text-[#004aad] tracking-wide border-b border-[#cde2f8] pb-2">
               Customer Support
             </h3>
             <p className="text-xs text-gray-600 leading-relaxed">
@@ -194,9 +194,9 @@ export const AmazonFooter: React.FC = () => {
               <div className="space-y-2 pt-1 text-gray-700">
                 <a
                   href="tel:+919876543210"
-                  className="flex items-center gap-2 hover:text-[#1559ac] transition"
+                  className="flex items-center gap-2 hover:text-[#004aad] transition"
                 >
-                  <Phone className="w-4 h-4 text-[#1559ac] shrink-0" />
+                  <Phone className="w-4 h-4 text-[#004aad] shrink-0" />
                   <span><strong>Call Support:</strong> +91 98765 43210</span>
                 </a>
 
@@ -204,25 +204,25 @@ export const AmazonFooter: React.FC = () => {
                   href="https://wa.me/919876543210"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 hover:text-[#1559ac] transition"
+                  className="flex items-center gap-2 hover:text-[#004aad] transition"
                 >
-                  <MessageSquare className="w-4 h-4 text-[#1559ac] shrink-0" />
+                  <MessageSquare className="w-4 h-4 text-[#004aad] shrink-0" />
                   <span><strong>WhatsApp Support:</strong> +91 98765 43210</span>
                 </a>
 
                 <a
                   href="mailto:support@1place.in"
-                  className="flex items-center gap-2 hover:text-[#1559ac] transition"
+                  className="flex items-center gap-2 hover:text-[#004aad] transition"
                 >
-                  <Mail className="w-4 h-4 text-[#1559ac] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#004aad] shrink-0" />
                   <span><strong>Customer Service Email:</strong> support@1place.in</span>
                 </a>
 
                 <a
                   href="mailto:b2b@1place.in"
-                  className="flex items-center gap-2 hover:text-[#1559ac] transition"
+                  className="flex items-center gap-2 hover:text-[#004aad] transition"
                 >
-                  <Briefcase className="w-4 h-4 text-[#1559ac] shrink-0" />
+                  <Briefcase className="w-4 h-4 text-[#004aad] shrink-0" />
                   <span><strong>B2B Sales Inquiry:</strong> b2b@1place.in</span>
                 </a>
               </div>
@@ -257,7 +257,7 @@ export const AmazonFooter: React.FC = () => {
       </div>
 
       {/* Bottom Sub-Footer: Copyright and Payment Cards */}
-      <div className="bg-[#1559ac] py-4 px-4 sm:px-8 lg:px-14 border-t border-[#cde2f8]">
+      <div className="bg-[#004aad] py-4 px-4 sm:px-8 lg:px-14 border-t border-[#cde2f8]">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white">
           <p>© Copyright 2026 1PLACEE All rights reserved.</p>
 

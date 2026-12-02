@@ -28,6 +28,7 @@ export const VirtualKeyboardModal: React.FC = () => {
   const [alt, setAlt] = useState(false);
   const [fnActive, setFnActive] = useState(false);
   const [fnLock, setFnLock] = useState(false);
+  const [keyboardOs, setKeyboardOs] = useState<"windows" | "apple">("windows");
   const lastTargetRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
   const handleFnClick = () => {
@@ -341,7 +342,7 @@ export const VirtualKeyboardModal: React.FC = () => {
       {/* Draggable Header: Grab icon + Virtual Keyboard title + X Close button */}
       <div
         onMouseDown={handleDragStart}
-        className="flex items-center justify-between pb-1.5 border-b border-gray-100/90 cursor-grab active:cursor-grabbing hover:bg-gray-50/60 rounded-xl px-1 -mx-1 transition select-none"
+        className="relative flex items-center justify-between pb-1.5 border-b border-gray-100/90 cursor-grab active:cursor-grabbing hover:bg-gray-50/60 rounded-xl px-1 -mx-1 transition select-none"
         title="Click and drag anywhere to move keyboard"
       >
         <div className="flex items-center gap-2.5">
@@ -353,9 +354,70 @@ export const VirtualKeyboardModal: React.FC = () => {
               <h3 className="text-[15px] sm:text-[16px] font-extrabold text-[#111827] tracking-tight leading-none">
                 Virtual Keyboard
               </h3>
-
             </div>
           </div>
+        </div>
+
+        {/* Center Glassmorphism Windows / Apple Toggle */}
+        <div
+          onMouseDown={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: "rgba(15, 23, 42, 0.06)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            borderColor: "rgba(15, 23, 42, 0.14)",
+
+          }}
+          className="absolute left-1/2 -translate-x-1/2 flex rounded-full border shadow-2xs"
+        >
+          <button
+            type="button"
+            onClick={() => setKeyboardOs("windows")}
+            title="Windows Keyboard"
+            aria-label="Windows Keyboard"
+            style={
+              keyboardOs === "windows"
+                ? {
+                  backgroundColor: "rgba(255, 255, 255, 0.85)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
+                  borderColor: "rgba(15, 23, 42, 0.15)",
+                }
+                : undefined
+            }
+            className={`w-9 h-6 rounded-2xl flex items-center justify-center border border-transparent transition cursor-pointer ${keyboardOs === "windows"
+              ? "text-gray-900 shadow-2xs"
+              : "text-gray-500 hover:text-gray-800"
+              }`}
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.8" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => setKeyboardOs("apple")}
+            title="Apple Keyboard"
+            aria-label="Apple Keyboard"
+            style={
+              keyboardOs === "apple"
+                ? {
+                  backgroundColor: "rgba(255, 255, 255, 0.85)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
+                  borderColor: "rgba(15, 23, 42, 0.15)",
+                }
+                : undefined
+            }
+            className={`w-9 h-6 rounded-2xl flex items-center justify-center border border-transparent transition cursor-pointer ${keyboardOs === "apple"
+              ? "text-gray-900 shadow-2xs"
+              : "text-gray-500 hover:text-gray-800"
+              }`}
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z" />
+            </svg>
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -363,7 +425,7 @@ export const VirtualKeyboardModal: React.FC = () => {
             type="button"
             onClick={closePanel}
             title="Close Keyboard"
-            className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+            className="w-7 h-7 px-1 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
           >
             <X className="w-4 h-4 stroke-[2.4]" />
           </button>
@@ -378,10 +440,10 @@ export const VirtualKeyboardModal: React.FC = () => {
           onMouseDown={preventFocusLoss}
           onClick={handleEscClick}
           className={`${keyBaseStyle} px-2 sm:px-2.5 flex-col py-0.5 min-w-[42px] ${fnLock
-              ? "bg-[#eff6ff] border-[#2563eb] text-[#2563eb] ring-2 ring-blue-300"
-              : fnActive
-                ? "ring-2 ring-blue-400 bg-blue-50 border-blue-300 text-blue-600"
-                : "text-gray-800"
+            ? "bg-[#eff6ff] border-[#2563eb] text-[#2563eb] ring-2 ring-blue-300"
+            : fnActive
+              ? "ring-2 ring-blue-400 bg-blue-50 border-blue-300 text-blue-600"
+              : "text-gray-800"
             }`}
           title={fnActive ? "Press Esc to Toggle Fn Lock" : "Close Keyboard / Escape"}
         >
@@ -590,11 +652,11 @@ export const VirtualKeyboardModal: React.FC = () => {
           onMouseDown={preventFocusLoss}
           onClick={() => setCapsLock(!capsLock)}
           className={`h-10 sm:h-11 px-2.5 sm:px-3 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${capsLock
-              ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
-              : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-gray-50 active:bg-gray-100"
+            ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
+            : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-gray-50 active:bg-gray-100"
             }`}
         >
-          Caps Lock
+          {keyboardOs === "apple" ? "⇪" : "Caps Lock"}
         </button>
 
         {["A", "S", "D", "F", "G", "H", "J", "K", "L"].map((letter) => (
@@ -646,7 +708,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={handleEnter}
           className={`${keyBaseStyle} px-4 sm:px-5 font-bold text-gray-800`}
         >
-          Enter
+          {keyboardOs === "apple" ? "↩ return" : "Enter"}
         </button>
       </div>
 
@@ -658,11 +720,11 @@ export const VirtualKeyboardModal: React.FC = () => {
           onMouseDown={preventFocusLoss}
           onClick={() => setShift(!shift)}
           className={`h-10 sm:h-11 px-3 sm:px-3.5 rounded-xl border font-bold text-xs sm:text-[13px] flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer ${shift
-              ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
-              : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-gray-50 active:bg-gray-100"
+            ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
+            : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-gray-50 active:bg-gray-100"
             }`}
         >
-          ↑ Shift
+          {keyboardOs === "apple" ? "⇧" : "↑ Shift"}
         </button>
 
         {["Z", "X", "C", "V", "B", "N", "M"].map((letter) => (
@@ -727,11 +789,11 @@ export const VirtualKeyboardModal: React.FC = () => {
           onMouseDown={preventFocusLoss}
           onClick={() => setShift(!shift)}
           className={`h-10 sm:h-11 px-3 sm:px-3.5 rounded-xl border font-bold text-xs sm:text-[13px] flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer ${shift
-              ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
-              : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-gray-50 active:bg-gray-100"
+            ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
+            : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-gray-50 active:bg-gray-100"
             }`}
         >
-          ↑ Shift
+          {keyboardOs === "apple" ? "⇧" : "↑ Shift"}
         </button>
       </div>
 
@@ -743,11 +805,11 @@ export const VirtualKeyboardModal: React.FC = () => {
           onMouseDown={preventFocusLoss}
           onClick={() => setCtrl(!ctrl)}
           className={`h-10 sm:h-11 px-3 sm:px-3.5 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${ctrl
-              ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
-              : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
+            ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
+            : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
             }`}
         >
-          Ctrl
+          {keyboardOs === "apple" ? "⌃ control" : "Ctrl"}
         </button>
 
         {/* Fn Key */}
@@ -756,24 +818,28 @@ export const VirtualKeyboardModal: React.FC = () => {
           onMouseDown={preventFocusLoss}
           onClick={handleFnClick}
           className={`h-10 sm:h-11 px-2.5 sm:px-3 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${isFnShowing
-              ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm ring-2 ring-blue-300"
-              : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
+            ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm ring-2 ring-blue-300"
+            : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
             }`}
           title="Click Fn to transform numbers into F1-F12 keys. Press Fn then Esc to lock/unlock"
         >
-          Fn {fnLock ? "🔒" : ""}
+          {keyboardOs === "apple" ? "🌐 fn" : "Fn"} {fnLock ? "🔒" : ""}
         </button>
 
-        {/* Left Win Key */}
+        {/* Left Win / Command Key */}
         <button
           type="button"
           onMouseDown={preventFocusLoss}
           className={`${keyBaseStyle} w-9 sm:w-10 min-w-0`}
-          title="Windows Key"
+          title={keyboardOs === "apple" ? "Command Key" : "Windows Key"}
         >
-          <svg className="w-3.5 h-3.5 text-gray-700" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.8" />
-          </svg>
+          {keyboardOs === "apple" ? (
+            <span className="text-sm font-semibold text-gray-800">⌘</span>
+          ) : (
+            <svg className="w-3.5 h-3.5 text-gray-700" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.8" />
+            </svg>
+          )}
         </button>
 
         {/* Left Alt Key */}
@@ -782,11 +848,11 @@ export const VirtualKeyboardModal: React.FC = () => {
           onMouseDown={preventFocusLoss}
           onClick={() => setAlt(!alt)}
           className={`h-10 sm:h-11 px-3 sm:px-3.5 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${alt
-              ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
-              : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
+            ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
+            : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
             }`}
         >
-          Alt
+          {keyboardOs === "apple" ? "⌥ option" : "Alt"}
         </button>
 
         {/* Spacebar - expansive comfortable width */}
@@ -816,22 +882,24 @@ export const VirtualKeyboardModal: React.FC = () => {
           >
             ◀
           </button>
-          <button
-            type="button"
-            onMouseDown={preventFocusLoss}
-            className={`${keyBaseStyle} w-8 sm:w-10 min-w-0 text-xs`}
-            title="Down"
-          >
-            ▼
-          </button>
-          <button
-            type="button"
-            onMouseDown={preventFocusLoss}
-            className={`${keyBaseStyle} w-8 sm:w-10 min-w-0 text-xs`}
-            title="Up"
-          >
-            ▲
-          </button>
+          <div className="flex flex-col gap-0.5 w-8 sm:w-10 h-10 sm:h-11">
+            <button
+              type="button"
+              onMouseDown={preventFocusLoss}
+              className="flex-1 rounded-t-lg rounded-b-[4px] bg-white border border-gray-200 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd] flex items-center justify-center text-[9px] text-gray-800 transition-all cursor-pointer select-none"
+              title="Up"
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              onMouseDown={preventFocusLoss}
+              className="flex-1 rounded-b-lg rounded-t-[4px] bg-white border border-gray-200 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd] flex items-center justify-center text-[9px] text-gray-800 transition-all cursor-pointer select-none"
+              title="Down"
+            >
+              ▼
+            </button>
+          </div>
           <button
             type="button"
             onMouseDown={preventFocusLoss}

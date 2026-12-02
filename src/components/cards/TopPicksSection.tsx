@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from "lucide-react";
 import { TOP_PICKS_PRODUCTS } from "@/data/topPicksData";
@@ -10,6 +10,8 @@ import { toWishlistProduct } from "@/lib/wishlistHelper";
 export const TopPicksSection: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toggleWishlist, isInWishlist } = useWishlistStore();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -73,14 +75,14 @@ export const TopPicksSection: React.FC = () => {
                   }}
                   aria-label="Add to wishlist"
                   className={`absolute top-2.5 right-2.5 transition cursor-pointer z-10 p-1 ${
-                    isInWishlist(product.id)
+                    (mounted && isInWishlist(product.id))
                       ? "text-red-500"
                       : "text-gray-400 hover:text-red-500"
                   }`}
                 >
                   <Heart
                     className={`w-4 h-4 stroke-[1.8] ${
-                      isInWishlist(product.id) ? "fill-red-500" : ""
+                      (mounted && isInWishlist(product.id)) ? "fill-red-500" : ""
                     }`}
                   />
                 </button>

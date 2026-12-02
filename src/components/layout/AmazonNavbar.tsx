@@ -59,6 +59,7 @@ export const AmazonNavbar: React.FC = () => {
   const { isSidebarOpen: isQuickBarOpen, toggleSidebar: toggleQuickSidebar, activePanel } = useQuickSidebarStore();
   const subnavScrollRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const totalItems = mounted ? items.reduce((total, item) => total + item.quantity, 0) : 0;
   const totalWishlistCount = mounted ? wishlistItems.length : 0;
@@ -92,6 +93,25 @@ export const AmazonNavbar: React.FC = () => {
     };
   }, [isSearchOpen]);
 
+  // Click outside profile menu to close it
+  useEffect(() => {
+    const handleProfileClickOutside = (event: MouseEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    if (isProfileMenuOpen) {
+      document.addEventListener("mousedown", handleProfileClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleProfileClickOutside);
+    };
+  }, [isProfileMenuOpen]);
+
   // Universal search handler
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,7 +133,7 @@ export const AmazonNavbar: React.FC = () => {
     <>
       <header className="sticky top-0 z-50 w-full select-none text-xs font-sans shadow-xs">
         {/* Tier 1: Top Navbar (64px height, #004aad, glassmorphism) */}
-        <div className="bg-[#004aad] pl-3 sm:pl-3 pr-1 sm:pr-2 py-2 flex items-center justify-between h-[64px] sm:h-[64px] border-b border-[#0a0b6e] relative">
+        <div className="bg-[#004aad] pl-4 sm:pl-4 pr-2 sm:pr-2 py-2 flex items-center justify-between h-[64px] sm:h-[64px] border-b border-[#0a0b6e] relative">
           {/* Left Group: 1PLACEE Logo + Location with Name */}
           <div className="flex items-center gap-3.5 sm:gap-4 shrink-0 z-10">
             {/* 1PLACEE Logo - increased height */}
@@ -124,7 +144,7 @@ export const AmazonNavbar: React.FC = () => {
               <img
                 src="/logo.png?v=2"
                 alt="1Placee"
-                className="px-4 py-1 h-10 sm:h-10 w-auto bg-white rounded-3xl object-contain drop-shadow-xs"
+                className="px-2 py-1 h-10 sm:h-10 w-auto bg-white rounded-3xl object-contain drop-shadow-xs"
               />
             </Link>
 
@@ -266,7 +286,7 @@ export const AmazonNavbar: React.FC = () => {
               <Bell className="w-5 h-5 text-white stroke-[2]" />
               {/* Subtle active notification dot */}
               <span style={{
-                backgroundColor: "rgba(255, 255, 255, 0.45)",
+                backgroundColor: "rgba(255, 255, 255, 0.23)",
                 backdropFilter: "blur(8px)",
                 WebkitBackdropFilter: "blur(8px)",
                 border: "1px solid rgba(255, 255, 255, 0.45)",
@@ -291,7 +311,7 @@ export const AmazonNavbar: React.FC = () => {
                   border: "1px solid rgba(255, 255, 255, 0.45)",
                   color: "#ffffff",
                 }} className="absolute -top-1 -right-1 text-[10px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">
-                  {totalWishlistCount}1
+                  {totalWishlistCount}
                 </span>
               )}
             </Link>
@@ -334,7 +354,7 @@ export const AmazonNavbar: React.FC = () => {
             </Link>
 
             {/* Profile with Icon + Name + Dropdown - compact padding */}
-            <div className="relative">
+            <div ref={profileMenuRef} className="relative">
               <button
                 onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                 aria-label="Profile"
@@ -345,7 +365,7 @@ export const AmazonNavbar: React.FC = () => {
                   <User className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex flex-col text-left leading-tight  sm:flex">
-                  <span className="font-bold text-xs sm:text-sm text-white max-w-[85px]">Vinothkumar</span>
+                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px]">Vinothkumar</span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-white transition-all duration-200" />
               </button>
@@ -440,7 +460,7 @@ export const AmazonNavbar: React.FC = () => {
             </div>
 
             {/* Vertical Divider Line */}
-            <div className="h-7 w-[1.5px] bg-white/30 ml-0.5 mr-1" />
+            <div className="h-7 w-[1.5px] bg-white/30 ml-0 mr-2" />
 
             {/* Equalizer / Control Sliders Icon Button */}
             <button
@@ -448,7 +468,7 @@ export const AmazonNavbar: React.FC = () => {
               aria-label="Preferences & Quick Settings"
               title="Preferences & Quick Filters"
               style={{ height: "33.6px", width: "33.6px" }}
-              className={`topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer overflow-hidden mr-0.5 ${isQuickBarOpen ? "is-active" : ""}`}
+              className={`topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer overflow-hidden mr-1.5 ${isQuickBarOpen ? "is-active" : ""}`}
             >
               <img
                 src="/equalizer-icon.png"
@@ -462,7 +482,7 @@ export const AmazonNavbar: React.FC = () => {
 
         {/* Tier 2: Subnav Ribbon - White background, grey text, seamlessly meets the top nav with no vertical gap */}
         <div
-          className={`bg-white pl-2 sm:pl-4 py-1 flex items-center justify-between text-[13px] h-[48px] border-b border-gray-200/80 shadow-2xs relative select-none transition-all duration-300 ease-in-out ${!isQuickBarOpen
+          className={`bg-white pl-3  pr-2 sm:pl-4 py-1 flex items-center justify-between text-[13px] h-[48px] border-b border-gray-200/80 shadow-2xs relative select-none transition-all duration-300 ease-in-out ${!isQuickBarOpen
             ? "mr-0"
             : activePanel === "calendar" || activePanel === "calculator" || activePanel === "beta" || activePanel === "users" || activePanel === "notes" || activePanel === "customize"
               ? "mr-[410px] sm:mr-[422px]"
@@ -470,7 +490,7 @@ export const AmazonNavbar: React.FC = () => {
             }`}
         >
           {/* Middle Scrollable Container with Left & Right Arrow Buttons - sized to show 9 items default */}
-          <div className="flex-1 flex items-center min-w-0 mr-2 sm:mr-3 relative overflow-hidden">
+          <div className="flex-1 flex items-center min-w-0 mr-2 sm:mr-1 relative overflow-hidden">
             {/* Scroll Left Arrow Button */}
             <button
               onClick={() => scrollSubnav("left")}
@@ -512,31 +532,38 @@ export const AmazonNavbar: React.FC = () => {
 
           {/* Right Fixed Group: Help & Support + Settings */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 pl-1 z-10">
-            {/* Help & Support Customer Care Headset Button with Word */}
-            <button
+            {/* Help & Support Link */}
+            <Link
+              href="/help-support"
               aria-label="Help & Support"
-              className="flex items-center gap-1.5 bg-white text-gray-600 hover:text-white hover:bg-[#004aad] px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select group"
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select-none group ${pathname.startsWith("/help-support")
+                ? "bg-[#004aad] text-white"
+                : "bg-white text-gray-600 hover:text-white hover:bg-[#004aad]"
+                }`}
             >
-              <Headset className="w-4 h-4 text-gray-600 group-hover:text-white stroke-[2.2]" />
-              <span className="hidden sm:inline">Help&Support</span>
-            </button>
+              <Headset
+                className={`w-4 h-4 stroke-[2.2] ${pathname.startsWith("/help-support")
+                  ? "text-white"
+                  : "text-gray-600 group-hover:text-white"
+                  }`}
+              />
+              <span className="hidden sm:inline">Help&amp;Support</span>
+            </Link>
 
             {/* Settings Link */}
             <Link
               href="/settings"
               aria-label="Settings"
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select-none group ${
-                pathname.startsWith("/settings")
-                  ? "bg-[#004aad] text-white"
-                  : "bg-white text-gray-600 hover:text-white hover:bg-[#004aad]"
-              }`}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-medium transition cursor-pointer select-none group ${pathname.startsWith("/settings")
+                ? "bg-[#004aad] text-white"
+                : "bg-white text-gray-600 hover:text-white hover:bg-[#004aad]"
+                }`}
             >
               <Settings
-                className={`w-4 h-4 stroke-[2.2] ${
-                  pathname.startsWith("/settings")
-                    ? "text-white"
-                    : "text-gray-600 group-hover:text-[#feffff]"
-                }`}
+                className={`w-4 h-4 stroke-[2.2] ${pathname.startsWith("/settings")
+                  ? "text-white"
+                  : "text-gray-600 group-hover:text-[#feffff]"
+                  }`}
               />
               <span className="hidden sm:inline">Settings</span>
             </Link>

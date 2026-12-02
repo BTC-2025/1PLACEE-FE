@@ -148,8 +148,8 @@ export const QuickSideRail: React.FC = () => {
             onClick={() => togglePanel("beta")}
             title="Beta Ecosystem Applications"
             aria-label="Beta Applications"
-            className={`w-10 h-10 rounded-full border flex items-center justify-center p-0.5 shadow-2xs hover:scale-105 transition-all cursor-pointer ${activePanel === "beta"
-              ? "border-[#1d4ed8] bg-[#eff6ff] ring-2 ring-[#93c5fd]"
+            className={`w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center p-0.5 shadow-2xs hover:scale-105 transition-all cursor-pointer ${activePanel === "beta"
+              ? "border-[#004aad] bg-[#eff6ff] ring-2 ring-[#93c5fd]"
               : isDarkRail
                 ? "border-slate-700 bg-slate-800/80"
                 : "border-[#cbe1f7] bg-[#f8fbff]"
@@ -194,7 +194,7 @@ export const QuickSideRail: React.FC = () => {
                       onClick={() => togglePanel(w.id)}
                       title={w.label}
                       aria-label={w.label}
-                      className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs ${isActive
+                      className={`relative w-[33.6px] h-[33.6px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs ${isActive
                         ? `${w.activeBg} border-2 ${w.activeBorder}`
                         : `${w.defaultBg} border-2 border-transparent`
                         }`}
@@ -224,7 +224,7 @@ export const QuickSideRail: React.FC = () => {
                 onMouseLeave={() => setHoveredWidget(null)}
                 title="Edit Pins"
                 aria-label="Edit Pins"
-                className={`w-10 h-10 rounded-full border-2 border-dashed flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-105 ${isDarkRail
+                className={`w-[33.6px] h-[33.6px] rounded-full border-2 border-dashed flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-105 ${isDarkRail
                   ? "border-slate-600 text-slate-300 hover:border-blue-400 hover:text-blue-400 hover:bg-slate-800"
                   : "border-[#52525b] hover:border-[#1559ac] text-[#52525b] hover:text-[#1559ac] hover:bg-[#f0f7ff]"
                   }`}
@@ -267,7 +267,7 @@ export const QuickSideRail: React.FC = () => {
                     type="button"
                     onClick={() => handleToggleWidgetPin(w.id)}
                     aria-label={`Toggle pin ${w.label}`}
-                    className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer ${isPinned
+                    className={`relative w-[33.6px] h-[33.6px] rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer ${isPinned
                       ? `${w.editActiveBg} border-2 ${w.editBorder} shadow-2xs hover:scale-105`
                       : "bg-transparent border-2 border-dashed border-[#cbd5e1] text-[#94a3b8] hover:border-gray-400 opacity-60 hover:opacity-100"
                       }`}
@@ -318,7 +318,7 @@ export const QuickSideRail: React.FC = () => {
                 onMouseLeave={() => setHoveredWidget(null)}
                 title="Save Pin Configuration"
                 aria-label="Save Pins"
-                className="w-10 h-10 rounded-full bg-[#10b981] hover:bg-[#059669] active:bg-[#047857] text-white flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="w-[33.6px] h-[33.6px] rounded-full bg-[#10b981] hover:bg-[#059669] active:bg-[#047857] text-white flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
               >
                 <Check className="w-5 h-5 stroke-[3]" />
               </button>
@@ -352,7 +352,7 @@ export const QuickSideRail: React.FC = () => {
           onClick={() => togglePanel("customize")}
           title="Customize Bar (Colors, Order, Favorites)"
           aria-label="Customize"
-          className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${activePanel === "customize"
+          className={`w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${activePanel === "customize"
             ? "border-[#1559ac] bg-blue-50 text-[#1559ac] ring-2 ring-blue-300"
             : isDarkRail
               ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
@@ -366,7 +366,7 @@ export const QuickSideRail: React.FC = () => {
         <button
           title="Filter Preferences"
           aria-label="Filter Preferences"
-          className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${isDarkRail
+          className={`w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${isDarkRail
             ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
             : "border-gray-200 hover:border-[#1559ac] text-gray-500 hover:text-[#1559ac] bg-white hover:bg-gray-50"
             }`}
@@ -379,7 +379,7 @@ export const QuickSideRail: React.FC = () => {
           onClick={closeSidebar}
           title="Close Sidebar"
           aria-label="Close Sidebar"
-          className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer mt-1 ${isDarkRail
+          className={`w-[33.6px] h-[33.6px]rounded-full flex items-center justify-center transition-colors cursor-pointer mt-1 ${isDarkRail
             ? "text-slate-400 hover:text-white hover:bg-slate-800"
             : "text-gray-400 hover:text-gray-700 hover:bg-gray-100"
             }`}
