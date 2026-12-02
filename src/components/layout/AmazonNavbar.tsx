@@ -16,6 +16,7 @@ import {
   Headset,
   Settings,
   Camera,
+  LocateFixed,
   X
 } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
@@ -52,6 +53,45 @@ export const AmazonNavbar: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState("Chennai, TN");
+  const [locationSearch, setLocationSearch] = useState("");
+  const [notifFilter, setNotifFilter] = useState<"all" | "unread">("all");
+  const [notifications, setNotifications] = useState([
+    {
+      id: "n1",
+      title: "Order Shipped",
+      desc: "Fissman Frying Pan 26cm is out for delivery tomorrow.",
+      time: "10m ago",
+      unread: true,
+      href: "/orders",
+    },
+    {
+      id: "n2",
+      title: "Price Drop Alert",
+      desc: "OnePlus Nord CE4 Lite 5G in your wishlist is now ₹19,999.",
+      time: "1h ago",
+      unread: true,
+      href: "/wishlist",
+    },
+    {
+      id: "n3",
+      title: "Refund Credited",
+      desc: "₹1,004.00 refunded to your UPI for Philips Trimmer.",
+      time: "Yesterday",
+      unread: false,
+      href: "/orders",
+    },
+    {
+      id: "n4",
+      title: "Super Fest Deals Live",
+      desc: "Up to 50% off on Electronics & Kitchen Essentials.",
+      time: "2d ago",
+      unread: false,
+      href: "/categories",
+    },
+  ]);
   const [mounted, setMounted] = useState(false);
   const items = useCartStore((state) => state.items);
   const toggleCart = useCartStore((state) => state.toggleCart);
@@ -60,6 +100,33 @@ export const AmazonNavbar: React.FC = () => {
   const subnavScrollRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const notifMenuRef = useRef<HTMLDivElement>(null);
+  const locationMenuRef = useRef<HTMLDivElement>(null);
+
+  const INDIAN_CITIES = [
+    "All Cities",
+    "Chennai, TN",
+    "Vellore",
+    "Trichy",
+    "Madurai",
+    "Coimbatore",
+    "Bangalore",
+    "Hyderabad",
+    "Mumbai",
+    "Delhi",
+    "Pune",
+    "Kolkata",
+    "Ahmedabad",
+    "Jaipur",
+    "Kochi",
+    "Agra",
+    "Surat",
+    "Lucknow",
+    "Chandigarh",
+    "Indore",
+  ];
+
+  const unreadNotifCount = notifications.filter((n) => n.unread).length;
 
   const totalItems = mounted ? items.reduce((total, item) => total + item.quantity, 0) : 0;
   const totalWishlistCount = mounted ? wishlistItems.length : 0;
@@ -112,6 +179,44 @@ export const AmazonNavbar: React.FC = () => {
     };
   }, [isProfileMenuOpen]);
 
+  // Click outside notifications menu to close it
+  useEffect(() => {
+    const handleNotifClickOutside = (event: MouseEvent) => {
+      if (
+        notifMenuRef.current &&
+        !notifMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsNotifOpen(false);
+      }
+    };
+
+    if (isNotifOpen) {
+      document.addEventListener("mousedown", handleNotifClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleNotifClickOutside);
+    };
+  }, [isNotifOpen]);
+
+  // Click outside location menu to close it
+  useEffect(() => {
+    const handleLocationClickOutside = (event: MouseEvent) => {
+      if (
+        locationMenuRef.current &&
+        !locationMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsLocationOpen(false);
+      }
+    };
+
+    if (isLocationOpen) {
+      document.addEventListener("mousedown", handleLocationClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleLocationClickOutside);
+    };
+  }, [isLocationOpen]);
+
   // Universal search handler
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,21 +253,90 @@ export const AmazonNavbar: React.FC = () => {
               />
             </Link>
 
-            {/* Location with Icon and Name + Drop Arrow */}
-            <button
-              aria-label="Location"
-              style={{
-                height: "33.6px"
+            {/* Location with Icon and Name + Drop Arrow + Dropdown */}
+            <div ref={locationMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setIsLocationOpen((prev) => !prev)}
+                aria-label="Location"
+                style={{
+                  height: "33.6px",
+                }}
+                className={`topnav-glass-btn group flex items-center gap-2 px-3 py-1 rounded-full border shadow-sm cursor-pointer select-none ${
+                  isLocationOpen ? "is-active" : ""
+                }`}
+              >
+                <MapPin className="w-5 h-5 text-white stroke-[2] shrink-0" />
+                <div className="flex flex-col text-left leading-tight">
+                  <span className="font-bold text-sm sm:text-[15px] text-white truncate max-w-[130px]">
+                    {selectedLocation}
+                  </span>
+                </div>
+                <ChevronDown className="w-4 h-4 text-white shrink-0 ml-0.5" />
+              </button>
 
-              }}
-              className="topnav-glass-btn group flex items-center gap-2 px-3 py-1 rounded-full border shadow-sm cursor-pointer select-none"
-            >
-              <MapPin className="w-5 h-5 text-white stroke-[2] shrink-0" />
-              <div className="flex flex-col text-left leading-tight">
-                <span className="font-bold text-sm sm:text-[15px] text-white truncate max-w-[130px]">Chennai, TN</span>
-              </div>
-              <ChevronDown className="w-4 h-4 text-white shrink-0 ml-0.5" />
-            </button>
+              {isLocationOpen && (
+                <div className="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 text-gray-800 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                  {/* Top Search City or Pincode */}
+                  <div className="p-2.5 border-b border-gray-100">
+                    <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 focus-within:border-[#004aad] focus-within:bg-white transition">
+                      <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <input
+                        type="text"
+                        value={locationSearch}
+                        onChange={(e) => setLocationSearch(e.target.value)}
+                        placeholder="Search city or pincode..."
+                        className="w-full bg-transparent text-xs text-gray-800 placeholder-gray-400 outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Use my current location */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedLocation("Chennai, TN");
+                      setLocationSearch("");
+                      setIsLocationOpen(false);
+                    }}
+                    className="w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#004aad] hover:bg-blue-50/70 flex items-center gap-2 border-b border-gray-100 cursor-pointer transition"
+                  >
+                    <LocateFixed className="w-4 h-4 shrink-0" />
+                    <span>Use my current location</span>
+                  </button>
+
+                  {/* Scrollable Cities in India */}
+                  <div className="max-h-56 overflow-y-auto show-scrollbar py-1">
+                    {INDIAN_CITIES.filter((city) =>
+                      city.toLowerCase().includes(locationSearch.toLowerCase())
+                    ).map((city) => {
+                      const isSelected = selectedLocation === city;
+                      return (
+                        <button
+                          key={city}
+                          type="button"
+                          onClick={() => {
+                            setSelectedLocation(city);
+                            setLocationSearch("");
+                            setIsLocationOpen(false);
+                          }}
+                          className={`w-full px-4 py-2 text-left text-xs flex items-center justify-between transition cursor-pointer ${
+                            isSelected
+                              ? "bg-blue-50/60 text-[#004aad] font-bold"
+                              : "text-gray-700 hover:bg-gray-50 font-medium"
+                          }`}
+                        >
+                          <span>{city}</span>
+                          {isSelected && (
+                            <span className="w-2 h-2 rounded-full bg-[#004aad] shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
           {/* Center Group: Eclipse Container with Three Buttons: Home, Categories, Orders */}
           {(() => {
@@ -276,23 +450,122 @@ export const AmazonNavbar: React.FC = () => {
               )}
             </div>
 
-            {/* Notification Bell Icon */}
-            <button
-              aria-label="Notifications"
-              title="Notifications"
-              style={{ height: "33.6px", width: "33.6px" }}
-              className="topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer relative"
-            >
-              <Bell className="w-5 h-5 text-white stroke-[2]" />
-              {/* Subtle active notification dot */}
-              <span style={{
-                backgroundColor: "rgba(255, 255, 255, 0.23)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
-                border: "1px solid rgba(255, 255, 255, 0.45)",
-                color: "#ffffff",
-              }} className="absolute -top-1 -right-1 font-black text-[10px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">1</span>
-            </button>
+            {/* Notification Bell Icon + Dropdown */}
+            <div ref={notifMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setIsNotifOpen((prev) => !prev)}
+                aria-label="Notifications"
+                title="Notifications"
+                style={{ height: "33.6px", width: "33.6px" }}
+                className={`topnav-glass-btn rounded-full flex items-center justify-center border shadow-sm cursor-pointer relative ${isNotifOpen ? "is-active" : ""}`}
+              >
+                <Bell className="w-5 h-5 text-white stroke-[2]" />
+                {unreadNotifCount > 0 && (
+                  <span
+                    style={{
+                      backgroundColor: "rgba(255, 255, 255, 0.35)",
+                      backdropFilter: "blur(8px)",
+                      WebkitBackdropFilter: "blur(8px)",
+                      border: "1px solid rgba(255, 255, 255, 0.45)",
+                      color: "#ffffff",
+                    }}
+                    className="absolute -top-1 -right-1 font-black text-[10px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow"
+                  >
+                    {unreadNotifCount}
+                  </span>
+                )}
+              </button>
+
+              {isNotifOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 text-gray-800 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-black text-gray-900">Notifications</span>
+                      {unreadNotifCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#004aad] text-white text-[10px] font-bold">
+                          {unreadNotifCount} Unread
+                        </span>
+                      )}
+                    </div>
+                    {unreadNotifCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+                        }
+                        className="text-[11px] font-bold text-[#004aad] hover:underline cursor-pointer"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="px-4 py-2 border-b border-gray-100 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setNotifFilter("all")}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${
+                        notifFilter === "all"
+                          ? "bg-[#004aad] text-white"
+                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      }`}
+                    >
+                      All ({notifications.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNotifFilter("unread")}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${
+                        notifFilter === "unread"
+                          ? "bg-[#004aad] text-white"
+                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      }`}
+                    >
+                      Unread ({unreadNotifCount})
+                    </button>
+                  </div>
+
+                  <div className="max-h-64 overflow-y-auto show-scrollbar divide-y divide-gray-100">
+                    {notifications
+                      .filter((n) => (notifFilter === "unread" ? n.unread : true))
+                      .map((n) => (
+                        <Link
+                          key={n.id}
+                          href={n.href}
+                          onClick={() => {
+                            setNotifications((prev) =>
+                              prev.map((item) =>
+                                item.id === n.id ? { ...item, unread: false } : item
+                              )
+                            );
+                            setIsNotifOpen(false);
+                          }}
+                          className={`block px-4 py-3 transition hover:bg-gray-50 ${
+                            n.unread ? "bg-blue-50/50" : "bg-white"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
+                              {n.unread && (
+                                <span className="w-2 h-2 rounded-full bg-[#004aad] shrink-0" />
+                              )}
+                              <span>{n.title}</span>
+                            </p>
+                            <span className="text-[10px] text-gray-400 shrink-0">{n.time}</span>
+                          </div>
+                          <p className="text-[11px] text-gray-600 mt-0.5 leading-snug">{n.desc}</p>
+                        </Link>
+                      ))}
+                    {notifFilter === "unread" && unreadNotifCount === 0 && (
+                      <div className="py-8 text-center text-xs text-gray-500">
+                        You&apos;re all caught up! No unread notifications.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Wishlist Link Button with Live Counter Badge */}
             <Link

@@ -16,7 +16,19 @@ import {
   Settings,
   Lock,
   Maximize2,
-  Code
+  Code,
+  LayoutGrid,
+  Mic,
+  Moon,
+  Rewind,
+  Play,
+  FastForward,
+  Monitor,
+  Plane,
+  Star,
+  Columns3,
+  Calculator,
+  Ban
 } from "lucide-react";
 import { useQuickSidebarStore } from "@/stores/quickSidebarStore";
 
@@ -71,9 +83,9 @@ export const VirtualKeyboardModal: React.FC = () => {
   useEffect(() => {
     if (activePanel === "shortcuts") {
       const modalWidth = Math.min(window.innerWidth - 32, 780);
-      const modalHeight = 310;
+      const modalHeight = 360;
       const initialX = Math.max(16, (window.innerWidth - modalWidth) / 2);
-      const initialY = Math.max(16, window.innerHeight - modalHeight - 20);
+      const initialY = Math.max(16, (window.innerHeight - modalHeight) / 2);
       setPosition({ x: initialX, y: initialY });
     }
   }, [activePanel]);
@@ -432,30 +444,103 @@ export const VirtualKeyboardModal: React.FC = () => {
         </div>
       </div>
 
-      {/* Row 1: Esc (with Fn Lock indicator), Number keys / F1-F12 keys, Backspace */}
+      {/* Row 0: Top Function Row (6th Row: Esc + F1-F12 + TouchID / Insert-PrtSc-Delete) */}
       <div className="flex items-center gap-1 sm:gap-1.5 w-full">
-        {/* Esc Key with Fn Lock indicator: Text remains clean bold text in blue/gray */}
         <button
           type="button"
           onMouseDown={preventFocusLoss}
           onClick={handleEscClick}
-          className={`${keyBaseStyle} px-2 sm:px-2.5 flex-col py-0.5 min-w-[42px] ${fnLock
+          className={`h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer select-none active:scale-95 shrink-0 ${fnLock
             ? "bg-[#eff6ff] border-[#2563eb] text-[#2563eb] ring-2 ring-blue-300"
-            : fnActive
-              ? "ring-2 ring-blue-400 bg-blue-50 border-blue-300 text-blue-600"
-              : "text-gray-800"
+            : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1]"
             }`}
-          title={fnActive ? "Press Esc to Toggle Fn Lock" : "Close Keyboard / Escape"}
+          title={fnActive ? "Press Esc to Toggle Fn Lock" : "Escape"}
         >
-          <span className={`text-xs font-bold leading-none ${fnLock ? "text-[#2563eb]" : ""}`}>Esc</span>
-          <span
-            className={`text-[9px] font-black leading-none mt-0.5 flex items-center gap-0.5 ${fnLock ? "text-[#2563eb]" : "text-gray-400"
-              }`}
-          >
-            {fnLock ? "🔒 Fn" : "Fn Lock"}
+          <span className="text-[11px] font-bold leading-none">
+            {keyboardOs === "apple" ? "esc" : "Esc"}
           </span>
+          {keyboardOs === "windows" && (
+            <span className="text-[8px] font-bold text-gray-400 leading-none mt-0.5">
+              FnLock
+            </span>
+          )}
         </button>
 
+        {(keyboardOs === "apple"
+          ? [
+              { fn: "F1", icon: <SunMedium className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F2", icon: <Sun className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F3", icon: <LayoutGrid className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F4", icon: <Search className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F5", icon: <Mic className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F6", icon: <Moon className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F7", icon: <Rewind className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F8", icon: <Play className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F9", icon: <FastForward className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F10", icon: <VolumeX className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F11", icon: <Volume1 className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F12", icon: <Volume2 className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+            ]
+          : [
+              { fn: "F1", icon: <VolumeX className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F2", icon: <Volume1 className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F3", icon: <Volume2 className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F4", icon: <MicOff className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F5", icon: <SunMedium className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F6", icon: <Sun className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F7", icon: <Monitor className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F8", icon: <Plane className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F9", icon: <Star className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F10", icon: <Ban className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F11", icon: <Columns3 className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+              { fn: "F12", icon: <Calculator className="w-3 h-3 text-gray-800 stroke-[2]" /> },
+            ]
+        ).map((item) => (
+          <button
+            key={item.fn}
+            type="button"
+            onMouseDown={preventFocusLoss}
+            className="flex-1 h-8 sm:h-9 rounded-xl bg-white border border-gray-200 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd] flex flex-col items-center justify-center transition-all cursor-pointer select-none min-w-0"
+            title={item.fn}
+          >
+            <span className="text-[11px] leading-none text-gray-900 grayscale">{item.icon}</span>
+            <span className="text-[8px] font-bold text-gray-500 leading-none mt-0.5">{item.fn}</span>
+          </button>
+        ))}
+
+        {keyboardOs === "windows" && (
+          <>
+            <button
+              type="button"
+              onMouseDown={preventFocusLoss}
+              className="h-8 sm:h-9 px-2 rounded-xl bg-white border border-gray-200 shadow-2xs hover:bg-[#e0f2fe] text-[9px] font-bold text-gray-700 flex items-center justify-center cursor-pointer select-none shrink-0"
+              title="Insert"
+            >
+              Insert
+            </button>
+            <button
+              type="button"
+              onMouseDown={preventFocusLoss}
+              className="h-8 sm:h-9 px-2 rounded-xl bg-white border border-gray-200 shadow-2xs hover:bg-[#e0f2fe] text-[9px] font-bold text-gray-700 flex items-center justify-center cursor-pointer select-none shrink-0"
+              title="Print Screen"
+            >
+              PrtSc
+            </button>
+            <button
+              type="button"
+              onMouseDown={preventFocusLoss}
+              onClick={handleDelete}
+              className="h-8 sm:h-9 px-2 rounded-xl bg-white border border-gray-200 shadow-2xs hover:bg-[#e0f2fe] text-[9px] font-bold text-gray-700 flex items-center justify-center cursor-pointer select-none shrink-0"
+              title="Delete"
+            >
+              Delete
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Row 1: Number keys / F1-F12 keys, Backspace */}
+      <div className="flex items-center gap-1 sm:gap-1.5 w-full">
         {/* Tilde / Backtick Key */}
         <button
           type="button"
@@ -463,7 +548,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? "~" : "`")}
           className={`${keyBaseStyle} flex-1 flex-col py-0.5 min-w-0`}
         >
-          <span className="text-[11px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[11px] text-gray-800 font-bold leading-none mb-0.5">
             ~
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -477,79 +562,45 @@ export const VirtualKeyboardModal: React.FC = () => {
             - Normal: 1 to = digits and symbols
         */}
         {[
-          { num: "1", sym: "!", fKey: "F1", fnIcon: <VolumeX className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
-          { num: "2", sym: "@", fKey: "F2", fnIcon: <Volume1 className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
-          { num: "3", sym: "#", fKey: "F3", fnIcon: <Volume2 className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
-          { num: "4", sym: "$", fKey: "F4", fnIcon: <MicOff className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
-          { num: "5", sym: "%", fKey: "F5", fnIcon: <SunMedium className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
-          { num: "6", sym: "^", fKey: "F6", fnIcon: <Sun className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
-          { num: "7", sym: "&", fKey: "F7", fnIcon: <Tv className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
+          { num: "1", sym: "!", fKey: "F1", fnIcon: <VolumeX className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
+          { num: "2", sym: "@", fKey: "F2", fnIcon: <Volume1 className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
+          { num: "3", sym: "#", fKey: "F3", fnIcon: <Volume2 className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
+          { num: "4", sym: "$", fKey: "F4", fnIcon: <MicOff className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
+          { num: "5", sym: "%", fKey: "F5", fnIcon: <SunMedium className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
+          { num: "6", sym: "^", fKey: "F6", fnIcon: <Sun className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
+          { num: "7", sym: "&", fKey: "F7", fnIcon: <Tv className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
           {
-            num: "8", sym: "*", fKey: "F8", fnIcon: <Search className="w-3.5 h-3.5 text-blue-600" />, action: () => {
+            num: "8", sym: "*", fKey: "F8", fnIcon: <Search className="w-3.5 h-3.5 text-gray-800" />, action: () => {
               const el = getTargetInput();
               if (el) el.focus();
             }
           },
-          { num: "9", sym: "(", fKey: "F9", fnIcon: <Settings className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
-          { num: "0", sym: ")", fKey: "F10", fnIcon: <Lock className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
+          { num: "9", sym: "(", fKey: "F9", fnIcon: <Settings className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
+          { num: "0", sym: ")", fKey: "F10", fnIcon: <Lock className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
           {
-            num: "-", sym: "_", fKey: "F11", fnIcon: <Maximize2 className="w-3.5 h-3.5 text-blue-600" />, action: () => {
+            num: "-", sym: "_", fKey: "F11", fnIcon: <Maximize2 className="w-3.5 h-3.5 text-gray-800" />, action: () => {
               if (typeof document !== "undefined") {
                 if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { });
                 else document.exitFullscreen().catch(() => { });
               }
             }
           },
-          { num: "=", sym: "+", fKey: "F12", fnIcon: <Code className="w-3.5 h-3.5 text-blue-600" />, action: () => { } },
+          { num: "=", sym: "+", fKey: "F12", fnIcon: <Code className="w-3.5 h-3.5 text-gray-800" />, action: () => { } },
         ].map((item) => (
           <button
             key={item.num}
             type="button"
             onMouseDown={preventFocusLoss}
-            onClick={() => {
-              if (fnLock) {
-                // Fn Lock is ON: Trigger hardware / media action (Mute, Brightness, etc.) without feedback toast!
-                item.action();
-              } else if (fnActive) {
-                // Single Fn press: Trigger standard F-key (e.g. F5 reloads page)
-                if (item.fKey === "F5") {
-                  if (typeof window !== "undefined") window.location.reload();
-                }
-                setFnActive(false);
-              } else {
-                handleKeyClick(shift ? item.sym : item.num);
-              }
-            }}
-            className={`${keyBaseStyle} flex-1 flex-col py-0.5 min-w-0 ${isFnShowing ? "bg-blue-50/60 border-blue-200" : ""
-              }`}
-            title={fnLock ? `${item.fKey} (Media Action)` : fnActive ? item.fKey : `${item.sym} / ${item.num}`}
+            onClick={() => handleKeyClick(shift ? item.sym : item.num)}
+            className={`${keyBaseStyle} flex-1 flex-col py-0.5 min-w-0`}
+            title={`${item.sym} / ${item.num}`}
           >
-            {fnLock ? (
-              // When Fn Lock is active: Show F-Key + Action Icon
-              <>
-                <span className="text-[10px] text-blue-600 font-black leading-none mb-0.5">
-                  {item.fKey}
-                </span>
-                <span className="flex items-center justify-center leading-none">
-                  {item.fnIcon}
-                </span>
-              </>
-            ) : fnActive ? (
-              // When single Fn is pressed: Show only clean F1 to F12
-              <span className="text-[12px] text-blue-600 font-black leading-none">
-                {item.fKey}
-              </span>
-            ) : (
-              // Normal state: Show numbers and symbols
-              <>
-                <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
-                  {item.sym}
-                </span>
-                <span className="text-[13px] font-semibold text-gray-700 leading-none">
-                  {item.num}
-                </span>
-              </>
-            )}
+            <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
+              {item.sym}
+            </span>
+            <span className="text-[13px] font-semibold text-gray-700 leading-none">
+              {item.num}
+            </span>
           </button>
         ))}
 
@@ -557,22 +608,11 @@ export const VirtualKeyboardModal: React.FC = () => {
         <button
           type="button"
           onMouseDown={preventFocusLoss}
-          onClick={handleBackspace}
+          onClick={keyboardOs === "apple" && isFnShowing ? handleDelete : handleBackspace}
           className={`${keyBaseStyle} px-2 sm:px-2.5 text-xs font-semibold`}
-          title="Backspace (Delete backwards)"
+          title={keyboardOs === "apple" && isFnShowing ? "Delete forwards (Fn + Backspace)" : "Backspace (Delete backwards)"}
         >
           ⌫
-        </button>
-
-        {/* Delete Key */}
-        <button
-          type="button"
-          onMouseDown={preventFocusLoss}
-          onClick={handleDelete}
-          className={`${keyBaseStyle} px-2 sm:px-2.5 text-xs font-semibold`}
-          title="Delete (Delete forwards)"
-        >
-          Del
         </button>
       </div>
 
@@ -584,7 +624,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(" ")}
           className={`${keyBaseStyle} px-3 sm:px-4 text-xs font-semibold`}
         >
-          Tab
+          {keyboardOs === "apple" ? "⇥" : "Tab"}
         </button>
 
         {["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"].map((letter) => (
@@ -607,7 +647,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? "{" : "[")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             {"{"}
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -621,7 +661,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? "}" : "]")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             {"}"}
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -636,7 +676,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? "|" : "\\")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             |
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -679,7 +719,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? ":" : ";")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             :
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -693,7 +733,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? '"' : "'")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             &quot;
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -708,7 +748,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={handleEnter}
           className={`${keyBaseStyle} px-4 sm:px-5 font-bold text-gray-800`}
         >
-          {keyboardOs === "apple" ? "↩ return" : "Enter"}
+          {keyboardOs === "apple" ? "↩" : "Enter"}
         </button>
       </div>
 
@@ -747,7 +787,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? "<" : ",")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             &lt;
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -761,7 +801,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? ">" : ".")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             &gt;
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -775,7 +815,7 @@ export const VirtualKeyboardModal: React.FC = () => {
           onClick={() => handleKeyClick(shift ? "?" : "/")}
           className={`${keyBaseStyle} flex-1 flex-col min-w-0 py-0.5`}
         >
-          <span className="text-[10px] text-blue-600 font-bold leading-none mb-0.5">
+          <span className="text-[10px] text-gray-800 font-bold leading-none mb-0.5">
             ?
           </span>
           <span className="text-[13px] font-semibold text-gray-700 leading-none">
@@ -804,12 +844,19 @@ export const VirtualKeyboardModal: React.FC = () => {
           type="button"
           onMouseDown={preventFocusLoss}
           onClick={() => setCtrl(!ctrl)}
-          className={`h-10 sm:h-11 px-3 sm:px-3.5 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${ctrl
+          className={`${keyboardOs === "apple" ? "order-2 px-2 sm:px-2.5 flex-col leading-tight" : "px-3 sm:px-3.5"} h-10 sm:h-11 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${ctrl
             ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
             : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
             }`}
         >
-          {keyboardOs === "apple" ? "⌃ control" : "Ctrl"}
+          {keyboardOs === "apple" ? (
+            <>
+              <span className="text-[11px] leading-none">⌃</span>
+              <span className="text-[9px] leading-none mt-0.5">control</span>
+            </>
+          ) : (
+            "Ctrl"
+          )}
         </button>
 
         {/* Fn Key */}
@@ -817,24 +864,34 @@ export const VirtualKeyboardModal: React.FC = () => {
           type="button"
           onMouseDown={preventFocusLoss}
           onClick={handleFnClick}
-          className={`h-10 sm:h-11 px-2.5 sm:px-3 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${isFnShowing
+          className={`${keyboardOs === "apple" ? "order-1 px-2 sm:px-2.5 flex-col leading-tight" : "px-2.5 sm:px-3"} h-10 sm:h-11 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${isFnShowing
             ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm ring-2 ring-blue-300"
             : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
             }`}
           title="Click Fn to transform numbers into F1-F12 keys. Press Fn then Esc to lock/unlock"
         >
-          {keyboardOs === "apple" ? "🌐 fn" : "Fn"} {fnLock ? "🔒" : ""}
+          {keyboardOs === "apple" ? (
+            <>
+              <span className="text-[11px] leading-none grayscale">🌐</span>
+              <span className="text-[9px] leading-none mt-0.5">fn {fnLock ? "🔒" : ""}</span>
+            </>
+          ) : (
+            <>Fn {fnLock ? "🔒" : ""}</>
+          )}
         </button>
 
         {/* Left Win / Command Key */}
         <button
           type="button"
           onMouseDown={preventFocusLoss}
-          className={`${keyBaseStyle} w-9 sm:w-10 min-w-0`}
+          className={`${keyBaseStyle} ${keyboardOs === "apple" ? "order-4 px-2 sm:px-2.5 flex-col leading-tight" : "w-9 sm:w-10 min-w-0"}`}
           title={keyboardOs === "apple" ? "Command Key" : "Windows Key"}
         >
           {keyboardOs === "apple" ? (
-            <span className="text-sm font-semibold text-gray-800">⌘</span>
+            <>
+              <span className="text-[11px] leading-none text-gray-800">⌘</span>
+              <span className="text-[9px] font-semibold text-gray-800 leading-none mt-0.5">command</span>
+            </>
           ) : (
             <svg className="w-3.5 h-3.5 text-gray-700" viewBox="0 0 24 24" fill="currentColor">
               <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.8" />
@@ -842,17 +899,24 @@ export const VirtualKeyboardModal: React.FC = () => {
           )}
         </button>
 
-        {/* Left Alt Key */}
+        {/* Left Alt / Option Key */}
         <button
           type="button"
           onMouseDown={preventFocusLoss}
           onClick={() => setAlt(!alt)}
-          className={`h-10 sm:h-11 px-3 sm:px-3.5 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${alt
+          className={`${keyboardOs === "apple" ? "order-3 px-2 sm:px-2.5 flex-col leading-tight" : "px-3 sm:px-3.5"} h-10 sm:h-11 text-xs font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${alt
             ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
             : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
             }`}
         >
-          {keyboardOs === "apple" ? "⌥ option" : "Alt"}
+          {keyboardOs === "apple" ? (
+            <>
+              <span className="text-[11px] leading-none">⌥</span>
+              <span className="text-[9px] leading-none mt-0.5">option</span>
+            </>
+          ) : (
+            "Alt"
+          )}
         </button>
 
         {/* Spacebar - expansive comfortable width */}
@@ -860,13 +924,41 @@ export const VirtualKeyboardModal: React.FC = () => {
           type="button"
           onMouseDown={preventFocusLoss}
           onClick={() => handleKeyClick(" ")}
-          className={`${keyBaseStyle} flex-1 text-xs font-semibold text-gray-600`}
+          className={`${keyBaseStyle} ${keyboardOs === "apple" ? "order-5" : ""} flex-1 text-xs font-semibold text-gray-600`}
         >
           Space
         </button>
 
+        {/* Right Command & Option (Apple Mode) */}
+        {keyboardOs === "apple" && (
+          <>
+            <button
+              type="button"
+              onMouseDown={preventFocusLoss}
+              className={`${keyBaseStyle} order-6 px-2 sm:px-2.5 flex-col leading-tight text-gray-800`}
+              title="Command Key"
+            >
+              <span className="text-[11px] leading-none">⌘</span>
+              <span className="text-[9px] font-semibold leading-none mt-0.5">command</span>
+            </button>
+            <button
+              type="button"
+              onMouseDown={preventFocusLoss}
+              onClick={() => setAlt(!alt)}
+              className={`order-7 h-10 sm:h-11 px-2 sm:px-2.5 flex-col leading-tight font-semibold rounded-xl border flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${alt
+                ? "bg-[#2563eb] text-white border-[#2563eb] shadow-sm"
+                : "bg-white border-gray-200 text-gray-800 shadow-2xs hover:bg-[#e0f2fe] hover:border-[#7dd3fc] hover:text-[#0369a1] active:bg-[#bae6fd]"
+                }`}
+              title="Option Key"
+            >
+              <span className="text-[11px] leading-none">⌥</span>
+              <span className="text-[9px] leading-none mt-0.5">option</span>
+            </button>
+          </>
+        )}
+
         {/* Arrow keys (Clean on the right side) */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className={`${keyboardOs === "apple" ? "order-8" : ""} flex items-center gap-1 shrink-0`}>
           <button
             type="button"
             onMouseDown={preventFocusLoss}

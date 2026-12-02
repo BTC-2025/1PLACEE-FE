@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   X,
   Plus,
@@ -9,6 +9,14 @@ import {
   FileText,
   Edit2,
   Check,
+  UserPlus,
+  Image as ImageIcon,
+  Archive,
+  MoreVertical,
+  Undo2,
+  Redo2,
+  Share2,
+  Copy,
 } from "lucide-react";
 import { useQuickSidebarStore } from "@/stores/quickSidebarStore";
 
@@ -17,9 +25,11 @@ export interface NoteItem {
   title: string;
   content: string;
   pinned: boolean;
+  archived?: boolean;
   color?: string; // background color hex / class
   badge?: string; // e.g., "BNX MAIL" | "BIT TOOL" | "CLIKS"
   badgeType?: "bnx-mail" | "bit-tool" | "cliks" | "default";
+  createdAt?: string;
   updatedAt?: string;
 }
 
@@ -82,6 +92,49 @@ export const NotesPanel: React.FC = () => {
   const [formContent, setFormContent] = useState("");
   const [formPinned, setFormPinned] = useState(false);
   const [formColor, setFormColor] = useState("#ffffff");
+  const [formImage, setFormImage] = useState("");
+  const [showImagePicker, setShowImagePicker] = useState(false);
+  const [imageMode, setImageMode] = useState<"local" | "url">("local");
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [undoStack, setUndoStack] = useState<string[]>([]);
+  const [redoStack, setRedoStack] = useState<string[]>([]);
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setIsMoreMenuOpen(false);
+      }
+    };
+    if (isMoreMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isMoreMenuOpen]);
+
+  const updateFormContent = (next: string) => {
+    setUndoStack((prev) => [...prev, formContent]);
+    setRedoStack([]);
+    setFormContent(next);
+  };
+
+  const handleUndo = () => {
+    if (undoStack.length === 0) return;
+    const previous = undoStack[undoStack.length - 1];
+    setUndoStack((prev) => prev.slice(0, -1));
+    setRedoStack((prev) => [...prev, formContent]);
+    setFormContent(previous);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((prev) => prev.slice(0, -1));
+    setUndoStack((prev) => [...prev, formContent]);
+    setFormContent(next);
+  };
 
   if (activePanel !== "notes") return null;
 
@@ -124,9 +177,19 @@ export const NotesPanel: React.FC = () => {
     }
   };
 
+  const formatNoteTimestamp = () =>
+    new Date().toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
   const handleSaveNote = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle.trim() && !formContent.trim()) return;
+    const nowLabel = formatNoteTimestamp();
 
     if (editingNote) {
       setNotes((prev) =>
@@ -138,6 +201,7 @@ export const NotesPanel: React.FC = () => {
               content: formContent.trim(),
               pinned: formPinned,
               color: formColor,
+              updatedAt: nowLabel,
             }
             : n
         )
@@ -151,6 +215,7 @@ export const NotesPanel: React.FC = () => {
         color: formColor,
         badge: "CLIKS",
         badgeType: "cliks",
+        createdAt: nowLabel,
       };
       setNotes((prev) => [newNote, ...prev]);
     }
@@ -158,8 +223,9 @@ export const NotesPanel: React.FC = () => {
     handleCloseModal();
   };
 
-  const pinnedNotes = notes.filter((n) => n.pinned);
-  const otherNotes = notes.filter((n) => !n.pinned);
+  const visibleNotes = notes.filter((n) => (showArchived ? Boolean(n.archived) : !n.archived));
+  const pinnedNotes = visibleNotes.filter((n) => n.pinned);
+  const otherNotes = visibleNotes.filter((n) => !n.pinned);
 
   const getBadgeStyle = (type?: string) => {
     switch (type) {
@@ -179,11 +245,25 @@ export const NotesPanel: React.FC = () => {
       aria-label="Notes Panel"
       className="fixed right-[60px] sm:right-[62px] top-[64px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-[#d0e5fb] shadow-[-6px_0_20px_rgba(0,0,0,0.06)] z-[60] flex flex-col select-none overflow-hidden animate-in slide-in-from-right duration-200"
     >
-      {/* 1. Header Bar: Notes title with Close Button */}
+      {/* 1. Header Bar: Notes title with Archive toggle & Close Button */}
       <div className="h-[48px] px-5 flex items-center justify-between border-b border-gray-100/90 shrink-0 bg-white">
-        <h2 className="text-[17px] font-black text-[#111827] tracking-tight">
-          Notes
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-[17px] font-black text-[#111827] tracking-tight">
+            {showArchived ? "Archived Notes" : "Notes"}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setShowArchived((prev) => !prev)}
+            title={showArchived ? "Back to Notes" : "View Archived Notes"}
+            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${
+              showArchived
+                ? "bg-[#004aad] text-white border-[#004aad]"
+                : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+            }`}
+          >
+            {showArchived ? "Active" : `Archive (${notes.filter((n) => n.archived).length})`}
+          </button>
+        </div>
         <button
           type="button"
           onClick={closePanel}
@@ -261,6 +341,11 @@ export const NotesPanel: React.FC = () => {
                     <p className="text-[12px] text-gray-600 line-clamp-3 leading-relaxed whitespace-pre-wrap">
                       {note.content}
                     </p>
+                    {(note.updatedAt || note.createdAt) && (
+                      <p className="text-[10px] text-gray-400 mt-1.5">
+                        {note.updatedAt ? `Edited ${note.updatedAt}` : `Created ${note.createdAt}`}
+                      </p>
+                    )}
                   </div>
 
                   {/* Actions overlay / bottom icons */}
@@ -327,6 +412,11 @@ export const NotesPanel: React.FC = () => {
                   <p className="text-[12px] text-gray-600 line-clamp-3 leading-relaxed whitespace-pre-wrap">
                     {note.content}
                   </p>
+                  {(note.updatedAt || note.createdAt) && (
+                    <p className="text-[10px] text-gray-400 mt-1.5">
+                      {note.updatedAt ? `Edited ${note.updatedAt}` : `Created ${note.createdAt}`}
+                    </p>
+                  )}
                 </div>
 
                 {/* Bottom Actions Row: Pin, Edit pencil, and Red Trash */}
@@ -428,9 +518,67 @@ export const NotesPanel: React.FC = () => {
                 placeholder="Take a note..."
                 rows={3}
                 value={formContent}
-                onChange={(e) => setFormContent(e.target.value)}
+                onChange={(e) => updateFormContent(e.target.value)}
                 className="w-full text-[13px] text-gray-700 placeholder-gray-400 focus:outline-none resize-none"
               />
+              {formImage && (
+                <div className="relative rounded-xl overflow-hidden border border-gray-200 mt-1">
+                  <img src={formImage} alt="Note attachment" className="w-full max-h-32 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setFormImage("")}
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center text-xs cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+              {showImagePicker && (
+                <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2 mt-1">
+                  <div className="flex items-center gap-2 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setImageMode("local")}
+                      className={`px-2.5 py-1 rounded-lg cursor-pointer ${imageMode === "local" ? "bg-[#004aad] text-white" : "bg-white text-gray-600 border border-gray-200"}`}
+                    >
+                      Local Photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setImageMode("url")}
+                      className={`px-2.5 py-1 rounded-lg cursor-pointer ${imageMode === "url" ? "bg-[#004aad] text-white" : "bg-white text-gray-600 border border-gray-200"}`}
+                    >
+                      Image URL
+                    </button>
+                  </div>
+                  {imageMode === "local" ? (
+                    <input
+                      key="local-file"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          if (ev.target?.result) setFormImage(ev.target.result as string);
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                      className="w-full text-[11px] text-gray-600"
+                    />
+                  ) : (
+                    <input
+                      key="url-input"
+                      type="url"
+                      value={formImage}
+                      onChange={(e) => setFormImage(e.target.value)}
+                      placeholder="https://example.com/image.jpg"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs bg-white focus:outline-none focus:border-[#004aad]"
+                    />
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Color circles row (from Screenshot 2) */}
@@ -455,6 +603,180 @@ export const NotesPanel: React.FC = () => {
                   </button>
                 );
               })}
+            </div>
+
+            {/* Google Keep-style Toolbar + More Menu */}
+            <div className="relative flex items-center justify-between pt-1 border-t border-gray-100">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Collaborator"
+                  onClick={() => {
+                    const email = window.prompt("Enter collaborator email to invite:");
+                    if (email) setFormContent((prev) => `${prev}${prev ? "\n" : ""}[Collaborator: ${email}]`);
+                  }}
+                  className="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 flex items-center justify-center transition cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Add image"
+                  onClick={() => setShowImagePicker((prev) => !prev)}
+                  className={`w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition cursor-pointer ${showImagePicker ? "bg-gray-100 text-[#004aad]" : "text-gray-600"}`}
+                >
+                  <ImageIcon className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Share note"
+                  onClick={() => {
+                    if (typeof navigator !== "undefined" && navigator.clipboard) {
+                      navigator.clipboard.writeText(`${formTitle}\n${formContent}`);
+                    }
+                  }}
+                  className="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 flex items-center justify-center transition cursor-pointer"
+                >
+                  <Share2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title={editingNote?.archived ? "Unarchive" : "Archive"}
+                  onClick={() => {
+                    if (editingNote) {
+                      setNotes((prev) =>
+                        prev.map((n) =>
+                          n.id === editingNote.id ? { ...n, archived: !n.archived } : n
+                        )
+                      );
+                    } else if (formTitle.trim() || formContent.trim()) {
+                      setNotes((prev) => [
+                        {
+                          id: `note-${Date.now()}`,
+                          title: formTitle.trim() || "Untitled",
+                          content: formContent.trim(),
+                          pinned: false,
+                          archived: true,
+                          color: formColor,
+                          badge: "CLIKS",
+                          badgeType: "cliks",
+                        },
+                        ...prev,
+                      ]);
+                    }
+                    setFormTitle("");
+                    setFormContent("");
+                    setFormImage("");
+                    setIsAddModalOpen(false);
+                  }}
+                  className="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 flex items-center justify-center transition cursor-pointer"
+                >
+                  <Archive className="w-4 h-4" />
+                </button>
+
+                <div ref={moreMenuRef} className="relative">
+                  <button
+                    type="button"
+                    title="More options"
+                    onClick={() => setIsMoreMenuOpen((prev) => !prev)}
+                    className={`w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 flex items-center justify-center transition cursor-pointer ${
+                      isMoreMenuOpen ? "bg-gray-100" : ""
+                    }`}
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </button>
+                  {isMoreMenuOpen && (
+                    <div className="absolute left-0 bottom-9 w-48 bg-white rounded-xl shadow-xl border border-gray-200 py-1.5 z-50 text-xs text-gray-700 font-medium">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const copyTitle = formTitle.trim() ? `${formTitle.trim()} (Copy)` : "Untitled (Copy)";
+                          setNotes((prev) => [
+                            {
+                              id: `note-${Date.now()}`,
+                              title: copyTitle,
+                              content: formContent.trim(),
+                              pinned: formPinned,
+                              color: formColor,
+                              badge: "CLIKS",
+                              badgeType: "cliks",
+                            },
+                            ...prev,
+                          ]);
+                          setIsMoreMenuOpen(false);
+                          setIsAddModalOpen(false);
+                        }}
+                        className="w-full px-3.5 py-2 text-left hover:bg-gray-50 flex items-center gap-2 cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5 text-gray-500" />
+                        <span>Make a copy</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextState = !showCheckboxes;
+                          setShowCheckboxes(nextState);
+                          updateFormContent(
+                            formContent
+                              .split("\n")
+                              .map((line) =>
+                                nextState
+                                  ? line.startsWith("☐ ")
+                                    ? line
+                                    : `☐ ${line}`
+                                  : line.startsWith("☐ ")
+                                    ? line.slice(2)
+                                    : line
+                              )
+                              .join("\n")
+                          );
+                          setIsMoreMenuOpen(false);
+                        }}
+                        className="w-full px-3.5 py-2 text-left hover:bg-gray-50 cursor-pointer"
+                      >
+                        {showCheckboxes ? "Hide checkboxes" : "Show checkboxes"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (editingNote) {
+                            setNotes((prev) => prev.filter((n) => n.id !== editingNote.id));
+                          }
+                          setFormTitle("");
+                          updateFormContent("");
+                          setFormImage("");
+                          setIsMoreMenuOpen(false);
+                          setIsAddModalOpen(false);
+                        }}
+                        className="w-full px-3.5 py-2 text-left text-red-600 hover:bg-red-50 border-t border-gray-100 mt-1 cursor-pointer"
+                      >
+                        Delete note
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Undo"
+                  onClick={handleUndo}
+                  disabled={undoStack.length === 0}
+                  className="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 disabled:text-gray-300 flex items-center justify-center transition cursor-pointer"
+                >
+                  <Undo2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Redo"
+                  onClick={handleRedo}
+                  disabled={redoStack.length === 0}
+                  className="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 disabled:text-gray-300 flex items-center justify-center transition cursor-pointer"
+                >
+                  <Redo2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Save Note Button: Dark Pill button matching Screenshot 2 */}

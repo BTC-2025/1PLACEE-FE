@@ -142,8 +142,7 @@ export const QuickSideRail: React.FC = () => {
         }`}
     >
       {/* Top Section */}
-      {!isEditPinsMode ? (
-        <div className="h-[48px] w-full flex items-center justify-center border-b border-gray-200/90 shrink-0">
+      <div className="h-[48px] w-full flex items-center justify-center border-b border-gray-200/90 shrink-0">
           <button
             onClick={() => togglePanel("beta")}
             title="Beta Ecosystem Applications"
@@ -162,18 +161,6 @@ export const QuickSideRail: React.FC = () => {
             />
           </button>
         </div>
-      ) : (
-        <div className="h-[48px] w-full flex flex-col items-center justify-center border-b border-gray-200/90 shrink-0">
-          <div className="flex items-center gap-1 leading-none text-center">
-            <span
-              className={`text-[10px] font-black tracking-wider ${isDarkRail ? "text-slate-200" : "text-[#1e293b]"
-                }`}
-            >
-              EDIT PINS
-            </span>
-          </div>
-        </div>
-      )}
 
       {/* Main Apps / Quick Tools Vertical List: Follows custom widgetOrder */}
       <div className="flex-1 flex flex-col items-center gap-3 w-full overflow-y-auto no-scrollbar py-3">
@@ -248,9 +235,16 @@ export const QuickSideRail: React.FC = () => {
           </>
         )}
 
-        {/* EDIT PINS MODE: Show all 6 items with solid ring (if pinned) or dashed ring (if unpinned) */}
+        {/* EDIT PINS MODE: Show EDIT PINS label above Calendar + all 6 items */}
         {isEditPinsMode && (
           <>
+            <span
+              className={`text-[9px] font-black tracking-wider text-center leading-none ${
+                isDarkRail ? "text-slate-200" : "text-[#1e293b]"
+              }`}
+            >
+              EDIT PINS
+            </span>
             {widgetOrder.map((id) => {
               const w = WIDGET_LOOKUP[id];
               if (!w) return null;

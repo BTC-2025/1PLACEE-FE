@@ -45,6 +45,19 @@ body {
   color: #ffffff !important;
 }
 
+.show-scrollbar {
+  scrollbar-width: thin !important;
+  -ms-overflow-style: auto !important;
+}
+.show-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  width: 6px !important;
+}
+.show-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1 !important;
+  border-radius: 9999px !important;
+}
+
 /* Hide default browser vertical & horizontal scrollbar across all browsers while allowing scrolling */
 html,
 body {

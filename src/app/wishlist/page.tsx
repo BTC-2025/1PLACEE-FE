@@ -103,7 +103,7 @@ export default function WishlistPage() {
               return (
                 <div
                   key={product.id}
-                  className="bg-white rounded-3xl p-4 border border-gray-200/80 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group relative"
+                  className="bg-white rounded-2xl p-3 border border-gray-200/80 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group relative"
                 >
                   {/* Remove cross button */}
                   <button
@@ -117,12 +117,12 @@ export default function WishlistPage() {
                   {/* Thumbnail */}
                   <Link
                     href={`/products/${product.id}`}
-                    className="w-full aspect-square rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 flex items-center justify-center p-2 mb-3"
+                    className="w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-gray-50 border border-gray-100 flex items-center justify-center p-2 mb-2"
                   >
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
                     />
                   </Link>
 
