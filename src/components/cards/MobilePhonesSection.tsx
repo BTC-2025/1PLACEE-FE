@@ -28,7 +28,7 @@ export const MobilePhonesSection: React.FC = () => {
           Mobile Phones
         </h2>
         <Link
-          href="/categories"
+          href="/products"
           className="text-sm font-bold text-gray-800 hover:text-[#1559ac] flex items-center gap-0.5 transition"
         >
           <span>View All</span>

@@ -28,7 +28,7 @@ export const EyewearSection: React.FC = () => {
           Eyewear & Sun Glasses
         </h2>
         <Link
-          href="/categories"
+          href="/products"
           className="text-sm font-bold text-gray-800 hover:text-[#1559ac] flex items-center gap-0.5 transition"
         >
           <span>View All</span>
@@ -41,7 +41,7 @@ export const EyewearSection: React.FC = () => {
         
         {/* 1. Left Feature Banner: Luxury Sunglasses Trio Showcase */}
         <Link
-          href="/categories"
+          href="/products"
           className="lg:w-[230px] xl:w-[250px] shrink-0 rounded-2xl overflow-hidden group shadow-xs hover:shadow-md transition-all duration-300 border border-blue-100 bg-[#edf5fc] flex items-center justify-center cursor-pointer min-h-[220px] lg:min-h-full"
         >
           <img loading="lazy" decoding="async"

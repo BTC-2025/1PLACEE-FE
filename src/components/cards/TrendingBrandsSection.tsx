@@ -48,7 +48,7 @@ export const TrendingBrandsSection: React.FC = () => {
 
           {/* Apple Brand Circle with Apple Icon */}
           <Link
-            href="/categories"
+            href="/products?brand=Apple"
             style={{ background: "radial-gradient(circle, #fef9c3 0%, #fde047 55%, #f59e0b 100%)" }}
             className="shrink-0 w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer flex items-center justify-center"
             aria-label="Apple"
@@ -60,7 +60,7 @@ export const TrendingBrandsSection: React.FC = () => {
 
           {/* Lenovo Brand Circle with Red Lenovo Badge */}
           <Link
-            href="/categories"
+            href="/products?brand=Lenovo"
             style={{ background: "radial-gradient(circle, #fef9c3 0%, #fde047 55%, #f59e0b 100%)" }}
             className="shrink-0 w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer flex items-center justify-center"
             aria-label="Lenovo"

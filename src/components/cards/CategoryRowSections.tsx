@@ -4,10 +4,22 @@ import React from "react";
 import Link from "next/link";
 import { INTERACTIVE_CATEGORY_ROWS } from "@/data/interactiveCategoryData";
 
+const CATEGORY_MAP: Record<string, string> = {
+  "Men's fashion": "Men's Fashion",
+  "Women's fashion": "Women's Fashion",
+  Beauty: "Beauty",
+  Grocery: "Grocery",
+  "Stationery & office supplies": "Stationery & Office",
+  "Books & media": "Books & Media",
+};
+
 export const CategoryRowSections: React.FC = () => {
   return (
     <div className="w-full flex flex-col space-y-4 sm:space-y-6 my-4 select-none">
-      {INTERACTIVE_CATEGORY_ROWS.map((row) => (
+      {INTERACTIVE_CATEGORY_ROWS.map((row) => {
+        const mappedCat = CATEGORY_MAP[row.title] || row.title;
+        const catHref = `/products?category=${encodeURIComponent(mappedCat)}`;
+        return (
         <section
           key={row.id}
           className="w-full bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-xs hover:shadow-md transition-shadow duration-300"
@@ -18,7 +30,7 @@ export const CategoryRowSections: React.FC = () => {
               {row.title}
             </h2>
             <Link
-              href={row.viewAllHref}
+              href={catHref}
               className="text-[11px] sm:text-xs font-bold text-[#1559ac] border border-[#1559ac] hover:bg-[#1559ac] hover:text-white px-3 sm:px-4 py-1 sm:py-1.5 rounded transition duration-200 cursor-pointer tracking-wider uppercase inline-flex items-center justify-center shadow-2xs"
             >
               VIEW ALL
@@ -30,7 +42,7 @@ export const CategoryRowSections: React.FC = () => {
             {row.items.map((item) => (
               <Link
                 key={item.id}
-                href={item.href}
+                href={`${catHref}&sub=${encodeURIComponent(item.name)}`}
                 className="group flex flex-col items-center cursor-pointer text-center"
               >
                 {/* Rounded Product Card Image with smooth hover scale */}
@@ -51,7 +63,8 @@ export const CategoryRowSections: React.FC = () => {
             ))}
           </div>
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 };

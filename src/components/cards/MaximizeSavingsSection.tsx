@@ -29,7 +29,7 @@ export const MaximizeSavingsSection: React.FC = () => {
         </div>
 
         <Link
-          href="/categories"
+          href="/products"
           className="text-xs sm:text-sm font-bold text-gray-700 hover:text-blue-600 flex items-center transition"
         >
           <span>View All</span>

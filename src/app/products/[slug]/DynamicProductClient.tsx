@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ChevronRight,
   Star,
@@ -33,36 +34,49 @@ import { RelatedProductsCarousel } from "@/components/product/RelatedProductsCar
 import { CustomerReviewsSection } from "@/components/product/CustomerReviewsSection";
 
 export function DynamicProductClient({ slug }: { slug: string }) {
+  const searchParams = useSearchParams();
+  const qName = searchParams.get("name");
+  const qPrice = Number(searchParams.get("price")) || 199;
+  const qMrp = Number(searchParams.get("mrp")) || qPrice;
+  const qImage = searchParams.get("image") || "/banners/noon-iphone-main.png";
+  const qCategory = searchParams.get("category") || "Groceries";
+
   const product: UniversalProduct =
     ALL_PRODUCTS[slug] ||
-    ALL_PRODUCTS["apple-iphone-18-pro"] || {
-      id: slug,
-      slug,
-      title: "Apple iPhone 18 Pro (256GB, Desert Titanium) - 5G Dual SIM",
-      brand: "Apple",
-      category: "Smartphones",
-      department: "Electronics & Mobiles",
-      price: 84690,
-      originalPrice: 102500,
-      discount: "17% off",
-      rating: 4.9,
-      ratingCount: 3492,
-      imageUrl: "/banners/noon-iphone-main.png",
-      galleryImages: [
-        "/banners/noon-iphone-main.png",
-        "/banners/iphone-noon-1.jpg",
-        "/banners/iphone-noon-2.jpg",
-      ],
-      description: "Flagship high performance product with official manufacturer warranty.",
-      bulletPoints: ["100% Genuine Authenticated", "Manufacturer Warranty Included", "Fast Express Delivery"],
-      inStock: true,
-      isPrimeEligible: true,
-      deliveryDate: "Tomorrow",
-      specs: [
-        { label: "Brand", value: "Apple" },
-        { label: "Category", value: "Smartphones" },
-      ],
-    };
+    (qName
+      ? {
+          id: slug,
+          slug,
+          title: qName,
+          brand: "1PLACEE Verified",
+          category: qCategory,
+          department: qCategory,
+          price: qPrice,
+          originalPrice: qMrp,
+          discount:
+            qMrp > qPrice
+              ? `${Math.round(((qMrp - qPrice) / qMrp) * 100)}% off`
+              : "Best Price",
+          rating: 4.5,
+          ratingCount: 1240,
+          imageUrl: qImage,
+          galleryImages: [qImage],
+          description: `${qName} - 100% Genuine & Quality Checked Product.`,
+          bulletPoints: [
+            "100% Genuine & Quality Checked Product",
+            "Fast Doorstep Delivery Available",
+            "Easy Returns & Secure Checkout",
+          ],
+          inStock: true,
+          isPrimeEligible: true,
+          deliveryDate: "Tomorrow",
+          specs: [
+            { label: "Category", value: qCategory },
+            { label: "Availability", value: "In Stock" },
+            { label: "Seller", value: "1PLACEE Official" },
+          ],
+        }
+      : ALL_PRODUCTS["apple-iphone-18-pro"]);
 
   const isMobile =
     product.category.toLowerCase().includes("mobile") ||

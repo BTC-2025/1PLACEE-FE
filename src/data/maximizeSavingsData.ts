@@ -13,7 +13,7 @@ export const MAXIMIZE_SAVINGS_ITEMS: SavingsCardItem[] = [
     title: "Free Beauty Box",
     subtitle: "Worth ₹1,700",
     image: "/banners/savings-beauty-box.png",
-    href: "/categories",
+    href: "/products",
   },
   {
     id: "buy-3-get-10-off",
@@ -21,7 +21,7 @@ export const MAXIMIZE_SAVINGS_ITEMS: SavingsCardItem[] = [
     subtitle: "On mobile accs.",
     code: "B3GET10",
     image: "/banners/savings-mobile-accs.png",
-    href: "/categories",
+    href: "/products",
   },
   {
     id: "flat-111-off",
@@ -29,7 +29,7 @@ export const MAXIMIZE_SAVINGS_ITEMS: SavingsCardItem[] = [
     subtitle: "On watches & eyewear",
     code: "111OFF",
     image: "/banners/savings-watches-eyewear.png",
-    href: "/categories",
+    href: "/products",
   },
   {
     id: "extra-25-off-baby",
@@ -37,7 +37,7 @@ export const MAXIMIZE_SAVINGS_ITEMS: SavingsCardItem[] = [
     subtitle: "On Baby Products",
     code: "BABY25",
     image: "/banners/savings-baby-products.png",
-    href: "/categories",
+    href: "/products",
   },
   {
     id: "mega-gadgets-deal",
@@ -45,7 +45,7 @@ export const MAXIMIZE_SAVINGS_ITEMS: SavingsCardItem[] = [
     subtitle: "On Audio & Wearables",
     code: "AUDIO40",
     image: "/banners/savings-mobile-accs.png",
-    href: "/categories",
+    href: "/products",
   },
   {
     id: "perfume-luxury-deal",
@@ -53,7 +53,7 @@ export const MAXIMIZE_SAVINGS_ITEMS: SavingsCardItem[] = [
     subtitle: "On Luxury Fragrances",
     code: "SCENT15",
     image: "/banners/savings-beauty-box.png",
-    href: "/categories",
+    href: "/products",
   },
 ];
 

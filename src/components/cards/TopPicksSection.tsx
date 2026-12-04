@@ -32,7 +32,7 @@ export const TopPicksSection: React.FC = () => {
         
         {/* 1. Left Feature Banner: Fissman Cookware Showcase */}
         <Link
-          href="/categories"
+          href="/products"
           className="lg:w-[260px] xl:w-[290px] shrink-0 rounded-2xl overflow-hidden group shadow-xs hover:shadow-md transition-all duration-300 border border-gray-100 bg-[#f8f5f0] flex items-center justify-center cursor-pointer min-h-[260px] lg:min-h-full"
         >
           <img loading="lazy" decoding="async"

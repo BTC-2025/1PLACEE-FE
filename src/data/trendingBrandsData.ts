@@ -22,19 +22,19 @@ export const TRENDING_BRANDS: TrendingBrand[] = [
     id: "oppo",
     name: "OPPO",
     image: "/trending-brands/brand-oppo.png",
-    href: "/categories",
+    href: "/products",
   },
   {
     id: "nothing",
     name: "Nothing",
     image: "/trending-brands/brand-nothing.png",
-    href: "/categories",
+    href: "/products",
   },
   {
     id: "pixel",
     name: "Google Pixel",
     image: "/trending-brands/brand-pixel.png",
-    href: "/categories",
+    href: "/products",
   },
 ];
 

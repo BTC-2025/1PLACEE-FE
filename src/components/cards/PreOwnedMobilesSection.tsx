@@ -95,7 +95,7 @@ export const PreOwnedMobilesSection: React.FC = () => {
         
         {/* 1. Left Feature Banner: Dynamically switches poster on tab click */}
         <Link
-          href="/categories"
+          href="/products"
           className="lg:w-[260px] xl:w-[290px] shrink-0 rounded-2xl overflow-hidden group shadow-xs hover:shadow-md transition-all duration-300 border border-purple-100 bg-[#efe9fb] flex items-center justify-center cursor-pointer min-h-[260px] lg:min-h-full"
         >
           <img loading="lazy" decoding="async"
