@@ -17,6 +17,8 @@ import {
   ClipboardPenLine,
   Keyboard,
   Cloud,
+  Clock,
+  CheckSquare,
   Check,
 } from "lucide-react";
 import { useQuickSidebarStore } from "@/stores/quickSidebarStore";
@@ -68,6 +70,20 @@ const WIDGETS_METADATA: Record<RailWidgetId, WidgetMeta> = {
     category: "Accessibility",
     icon: <Keyboard className="w-5 h-5 text-[#6366f1] stroke-[2.2]" />,
     tagColor: "bg-purple-50 text-purple-700 border-purple-200",
+  },
+  clock: {
+    id: "clock",
+    label: "Time & Clocks",
+    category: "Productivity",
+    icon: <Clock className="w-5 h-5 text-[#004aad] stroke-[2.2]" />,
+    tagColor: "bg-blue-50 text-[#004aad] border-blue-200",
+  },
+  tasks: {
+    id: "tasks",
+    label: "Tasks & Team",
+    category: "Productivity",
+    icon: <CheckSquare className="w-5 h-5 text-[#004aad] stroke-[2.2]" />,
+    tagColor: "bg-blue-50 text-[#004aad] border-blue-200",
   },
 };
 

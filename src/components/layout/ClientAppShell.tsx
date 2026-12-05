@@ -55,6 +55,18 @@ const VirtualKeyboardModal = dynamic(
   () => import("@/components/layout/VirtualKeyboardModal").then((mod) => mod.VirtualKeyboardModal),
   { ssr: false }
 );
+const ClockPanel = dynamic(
+  () => import("@/components/layout/ClockPanel").then((mod) => mod.ClockPanel),
+  { ssr: false }
+);
+const TasksPanel = dynamic(
+  () => import("@/components/layout/TasksPanel").then((mod) => mod.TasksPanel),
+  { ssr: false }
+);
+const LockerPanel = dynamic(
+  () => import("@/components/layout/LockerPanel").then((mod) => mod.LockerPanel),
+  { ssr: false }
+);
 
 export const ClientAppShell: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -78,6 +90,9 @@ export const ClientAppShell: React.FC<{ children: React.ReactNode }> = ({
       {activePanel === "notes" && <NotesPanel />}
       {activePanel === "customize" && <CustomizeBarPanel />}
       {activePanel === "shortcuts" && <VirtualKeyboardModal />}
+      {activePanel === "clock" && <ClockPanel />}
+      {activePanel === "tasks" && <TasksPanel />}
+      {activePanel === "locker" && <LockerPanel />}
       {isCartOpen && <CartDrawer />}
 
       {/* Floating navigation rail remains always visible */}

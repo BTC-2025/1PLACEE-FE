@@ -18,11 +18,11 @@ export const OutdoorRecreationSection: React.FC = () => {
   return (
     <section
       aria-label="Outdoor Recreation Collection"
-      className="w-full rounded-3xl bg-gradient-to-r from-[#eef2ff] via-[#f5f3ff] to-[#ede9fe] border border-[#e0e7ff] p-4 sm:p-6 my-5 shadow-xs relative select-none"
+      className="w-full rounded-3xl bg-gray-100 border border-[#e0e7ff] p-4 sm:p-6 my-5 shadow-xs relative select-none"
     >
       {/* Top Left Discount Pill matching Image 1: "Up to 33% off" */}
       <div className="flex items-center justify-between mb-2">
-        <div className="inline-flex items-center px-4 py-1.5 rounded-xl bg-[#2563eb] text-white text-xs sm:text-sm font-black shadow-sm">
+        <div className="inline-flex items-center px-4 py-1.5 rounded-xl bg-[#004aad] text-white text-xs sm:text-sm font-black shadow-sm">
           Up to 33% off
         </div>
       </div>

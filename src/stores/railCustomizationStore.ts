@@ -6,6 +6,8 @@ export type RailWidgetId =
   | "calculator"
   | "users"
   | "notes"
+  | "clock"
+  | "tasks"
   | "shortcuts";
 
 export interface RailCustomizationState {
@@ -32,6 +34,8 @@ const DEFAULT_ORDER: RailWidgetId[] = [
   "calculator",
   "users",
   "notes",
+  "clock",
+  "tasks",
   "shortcuts",
 ];
 
@@ -85,6 +89,21 @@ export const useRailCustomizationStore = create<RailCustomizationState>()(
     }),
     {
       name: "1place-rail-customization-storage-v2",
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState as Partial<typeof currentState>) || {};
+        const existingOrder = persisted.widgetOrder ?? currentState.widgetOrder;
+        const missingOrder = DEFAULT_ORDER.filter((id) => !existingOrder.includes(id));
+        const existingPinned = persisted.pinnedWidgets ?? currentState.pinnedWidgets;
+        const missingPinned = DEFAULT_ORDER.filter(
+          (id) => !existingOrder.includes(id) && !existingPinned.includes(id)
+        );
+        return {
+          ...currentState,
+          ...persisted,
+          widgetOrder: [...existingOrder, ...missingOrder],
+          pinnedWidgets: [...existingPinned, ...missingPinned],
+        };
+      },
     }
   )
 );

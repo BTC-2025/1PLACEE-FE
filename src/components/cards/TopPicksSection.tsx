@@ -29,7 +29,7 @@ export const TopPicksSection: React.FC = () => {
 
       {/* Main Container with 2 parts: Left Brand Card + Right Carousel with Navigation */}
       <div className="w-full flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch">
-        
+
         {/* 1. Left Feature Banner: Fissman Cookware Showcase */}
         <Link
           href="/products"
@@ -43,8 +43,8 @@ export const TopPicksSection: React.FC = () => {
         </Link>
 
         {/* 2. Right Products Carousel with Soft Lilac Background & Left/Right Arrows */}
-        <div className="flex-1 rounded-2xl bg-[#eeecfb] p-3 sm:p-4.5 relative flex items-center min-w-0 border border-[#e2e0f8]">
-          
+        <div className="flex-1 rounded-2xl bg-gray-100 p-3 sm:p-4.5 relative flex items-center min-w-0 border border-gray-200">
+
           {/* Left Arrow Button */}
           <button
             onClick={() => scroll("left")}
@@ -74,16 +74,14 @@ export const TopPicksSection: React.FC = () => {
                     toggleWishlist(toWishlistProduct(product));
                   }}
                   aria-label="Add to wishlist"
-                  className={`absolute top-2.5 right-2.5 transition cursor-pointer z-10 p-1 ${
-                    (mounted && isInWishlist(product.id))
-                      ? "text-red-500"
-                      : "text-gray-400 hover:text-red-500"
-                  }`}
+                  className={`absolute top-2.5 right-2.5 transition cursor-pointer z-10 p-1 ${(mounted && isInWishlist(product.id))
+                    ? "text-red-500"
+                    : "text-gray-400 hover:text-red-500"
+                    }`}
                 >
                   <Heart
-                    className={`w-4 h-4 stroke-[1.8] ${
-                      (mounted && isInWishlist(product.id)) ? "fill-red-500" : ""
-                    }`}
+                    className={`w-4 h-4 stroke-[1.8] ${(mounted && isInWishlist(product.id)) ? "fill-red-500" : ""
+                      }`}
                   />
                 </button>
 

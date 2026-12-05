@@ -1,16 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Calendar,
   Calculator,
   Users,
   ClipboardPenLine,
   Keyboard,
+  Clock,
+  CheckSquare,
   Cloud,
   Plus,
   Pen,
   SlidersHorizontal,
+  Lock,
+  Unlock,
+  Eye,
+  EyeOff,
   X,
   Check,
   Pin,
@@ -91,6 +98,28 @@ const WIDGET_LOOKUP: Record<RailWidgetId, WidgetConfig> = {
     editActiveBg: "bg-[#f1edff]",
     iconColor: "text-[#6366f1]",
   },
+  tasks: {
+    id: "tasks",
+    label: "Tasks & Team",
+    icon: <CheckSquare className="w-5 h-5 text-[#004aad] stroke-[2.2]" />,
+    activeBg: "bg-[#eff6ff]",
+    activeBorder: "border-[#004aad]",
+    defaultBg: "bg-[#eff6ff] hover:bg-[#dbeafe]",
+    editBorder: "border-[#004aad]",
+    editActiveBg: "bg-[#eff6ff]",
+    iconColor: "text-[#004aad]",
+  },
+  clock: {
+    id: "clock",
+    label: "Time & Clocks",
+    icon: <Clock className="w-5 h-5 text-[#004aad] stroke-[2.2]" />,
+    activeBg: "bg-[#dbeafe]",
+    activeBorder: "border-[#004aad]",
+    defaultBg: "bg-[#eff6ff] hover:bg-[#dbeafe]",
+    editBorder: "border-[#004aad]",
+    editActiveBg: "bg-[#dbeafe]",
+    iconColor: "text-[#004aad]",
+  },
 };
 
 export const QuickSideRail: React.FC = () => {
@@ -111,6 +140,125 @@ export const QuickSideRail: React.FC = () => {
   const [hoveredWidget, setHoveredWidget] = useState<
     RailWidgetId | "edit" | "save" | null
   >(null);
+
+  // Side Rail App Locker state
+  const [lockPin, setLockPin] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return localStorage.getItem("1placee_rail_lock_pin") || null;
+    } catch {
+      return null;
+    }
+  });
+  const [isLocked, setIsLocked] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem("1placee_rail_is_locked") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [isLockModalOpen, setIsLockModalOpen] = useState(false);
+  const [pendingWidget, setPendingWidget] = useState<
+    "beta" | "calendar" | "calculator" | "users" | "notes" | "clock" | "tasks" | "locker" | "shortcuts" | "customize" | null
+  >(null);
+  const [pinInput, setPinInput] = useState("");
+  const [newPinInput, setNewPinInput] = useState("");
+  const [lockError, setLockError] = useState("");
+  const [lockMode, setLockMode] = useState<"manage" | "change" | "delete" | "unlock">("manage");
+  const [lockedApps, setLockedApps] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem("1placee_rail_locked_apps");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [hiddenApps, setHiddenApps] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem("1placee_rail_hidden_apps");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleAppLock = (id: string) => {
+    setLockedApps((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("1placee_rail_locked_apps", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleAppHidden = (id: string) => {
+    setHiddenApps((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("1placee_rail_hidden_apps", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const saveLockState = (pin: string | null, locked: boolean) => {
+    setLockPin(pin);
+    setIsLocked(locked);
+    try {
+      if (pin) localStorage.setItem("1placee_rail_lock_pin", pin);
+      else localStorage.removeItem("1placee_rail_lock_pin");
+      localStorage.setItem("1placee_rail_is_locked", String(locked));
+    } catch {
+      // ignore
+    }
+  };
+
+  const [appPins, setAppPins] = useState<Record<string, string>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const saved = localStorage.getItem("1placee_rail_app_pins");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  React.useEffect(() => {
+    const sync = () => {
+      try {
+        setLockPin(localStorage.getItem("1placee_rail_lock_pin") || null);
+        setIsLocked(localStorage.getItem("1placee_rail_is_locked") === "true");
+        const ap = localStorage.getItem("1placee_rail_app_pins");
+        setAppPins(ap ? JSON.parse(ap) : {});
+        const ha = localStorage.getItem("1placee_rail_hidden_apps");
+        setHiddenApps(ha ? JSON.parse(ha) : []);
+      } catch {}
+    };
+    window.addEventListener("1placee-locker-updated", sync);
+    return () => window.removeEventListener("1placee-locker-updated", sync);
+  }, []);
+
+  const handleWidgetClick = (
+    id: "beta" | "calendar" | "calculator" | "users" | "notes" | "clock" | "tasks" | "locker" | "shortcuts" | "customize"
+  ) => {
+    const customOrMaster = appPins[id];
+    const effectivePin =
+      customOrMaster === "MASTER" ? lockPin : customOrMaster || (isLocked ? lockPin : null);
+
+    if (effectivePin) {
+      setPendingWidget(id);
+      setLockMode("unlock");
+      setPinInput("");
+      setLockError("");
+      setIsLockModalOpen(true);
+      return;
+    }
+    togglePanel(id);
+  };
 
   // Start edit pins
   const handleStartEditPins = () => {
@@ -168,7 +316,7 @@ export const QuickSideRail: React.FC = () => {
         {!isEditPinsMode && (
           <>
             {widgetOrder
-              .filter((id) => pinnedWidgets.includes(id))
+              .filter((id) => pinnedWidgets.includes(id) && !hiddenApps.includes(id))
               .map((id) => {
                 const w = WIDGET_LOOKUP[id];
                 if (!w) return null;
@@ -178,7 +326,7 @@ export const QuickSideRail: React.FC = () => {
                 return (
                   <div key={w.id} className="relative flex flex-col items-center">
                     <button
-                      onClick={() => togglePanel(w.id)}
+                      onClick={() => handleWidgetClick(w.id)}
                       title={w.label}
                       aria-label={w.label}
                       className={`relative w-[33.6px] h-[33.6px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs ${isActive
@@ -356,17 +504,325 @@ export const QuickSideRail: React.FC = () => {
           <Pen className="w-4 h-4 stroke-[2]" />
         </button>
 
-        {/* Filter / Sliders Settings Button */}
+        {/* Side Rail App Locker Button (Opens Locker Side Panel) */}
         <button
-          title="Filter Preferences"
-          aria-label="Filter Preferences"
-          className={`w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${isDarkRail
-            ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
-            : "border-gray-200 hover:border-[#1559ac] text-gray-500 hover:text-[#1559ac] bg-white hover:bg-gray-50"
-            }`}
+          onClick={() => togglePanel("locker")}
+          title="Side Rail Locker & Privacy"
+          aria-label="Side Rail Locker"
+          className={`relative w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${
+            activePanel === "locker"
+              ? "border-[#004aad] bg-blue-50 text-[#004aad]"
+              : lockPin && isLocked
+              ? "border-amber-500 bg-amber-50 text-amber-600"
+              : isDarkRail
+              ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
+              : "border-gray-200 hover:border-[#1559ac] text-gray-500 hover:text-[#1559ac] bg-white hover:bg-gray-50"
+          }`}
         >
-          <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+          {lockPin && isLocked ? (
+            <Lock className="w-4 h-4 stroke-[2.2]" />
+          ) : (
+            <Unlock className="w-4 h-4 stroke-[2]" />
+          )}
+          {hiddenApps.length > 0 && (
+            <span
+              title={`${hiddenApps.length} app(s) hidden`}
+              className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#004aad] ring-2 ring-white"
+            />
+          )}
         </button>
+
+        {/* Locker Modal (Rendered via Portal so it centers over full screen) */}
+        {isLockModalOpen &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-sm p-5 space-y-4 text-left max-h-[85vh] overflow-y-auto">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-[#004aad]/10 text-[#004aad] flex items-center justify-center">
+                      <Lock className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black text-gray-900">
+                        Side Rail Locker &amp; Privacy
+                      </h3>
+                      <p className="text-[11px] text-gray-500">
+                        {lockMode === "unlock"
+                          ? "Enter PIN to unlock this app"
+                          : lockMode === "change"
+                          ? "Change Master Lock PIN"
+                          : lockMode === "delete"
+                          ? "Delete Lock PIN"
+                          : lockPin
+                          ? isLocked
+                            ? "All Apps: Locked"
+                            : `Unlocked · ${lockedApps.length} individual app(s) locked`
+                          : "Set a PIN to lock all or individual apps"}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsLockModalOpen(false)}
+                    className="p-1.5 rounded-full hover:bg-gray-100 text-gray-400 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* 1. No PIN set yet -> Set New PIN */}
+                {!lockPin && (
+                  <div className="space-y-2.5">
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
+                      placeholder="Enter 4-6 digit PIN"
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-black tracking-widest text-center font-mono focus:border-[#004aad] focus:outline-none"
+                    />
+                    {lockError && <p className="text-[11px] font-bold text-red-600">{lockError}</p>}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (pinInput.length < 4) {
+                          setLockError("Enter at least 4 digits.");
+                          return;
+                        }
+                        saveLockState(pinInput, true);
+                      }}
+                      className="w-full py-2.5 rounded-xl bg-[#004aad] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Set Lock PIN &amp; Lock All Apps
+                    </button>
+                  </div>
+                )}
+
+                {/* 2. Unlocking a locked app */}
+                {lockPin && lockMode === "unlock" && (
+                  <div className="space-y-2.5">
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
+                      placeholder="Enter PIN to unlock"
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-black tracking-widest text-center font-mono focus:border-[#004aad] focus:outline-none"
+                    />
+                    {lockError && <p className="text-[11px] font-bold text-red-600">{lockError}</p>}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (pinInput !== lockPin) {
+                          setLockError("Incorrect PIN.");
+                          return;
+                        }
+                        saveLockState(lockPin, false);
+                        setIsLockModalOpen(false);
+                        if (pendingWidget) togglePanel(pendingWidget);
+                      }}
+                      className="w-full py-2.5 rounded-xl bg-[#004aad] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Unlock &amp; Open
+                    </button>
+                  </div>
+                )}
+
+                {/* 3. Manage existing PIN + Individual App Locks + Hide Apps */}
+                {lockPin && lockMode === "manage" && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => saveLockState(lockPin, !isLocked)}
+                        className="py-2 px-2 rounded-xl bg-[#004aad] text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        {isLocked ? "Unlock All" : "Lock All"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLockMode("change");
+                          setPinInput("");
+                          setNewPinInput("");
+                          setLockError("");
+                        }}
+                        className="py-2 px-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-[11px] font-bold cursor-pointer"
+                      >
+                        Change PIN
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLockMode("delete");
+                          setPinInput("");
+                          setLockError("");
+                        }}
+                        className="py-2 px-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold cursor-pointer"
+                      >
+                        Delete Lock
+                      </button>
+                    </div>
+
+                    {/* Individual App Lock & Hide Controls */}
+                    <div className="pt-2 border-t border-gray-100 space-y-1.5">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-gray-400">
+                        Individual App Lock &amp; Visibility
+                      </p>
+                      <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                        {widgetOrder.map((wId) => {
+                          const meta = WIDGET_LOOKUP[wId];
+                          if (!meta) return null;
+                          const isAppLocked = lockedApps.includes(wId);
+                          const isAppHidden = hiddenApps.includes(wId);
+                          return (
+                            <div
+                              key={wId}
+                              className="px-2.5 py-2 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2"
+                            >
+                              <span className="text-xs font-bold text-gray-800 truncate">
+                                {meta.label}
+                              </span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAppLock(wId)}
+                                  title={isAppLocked ? "Unlock this app" : "Lock this app"}
+                                  className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer ${
+                                    isAppLocked
+                                      ? "bg-amber-100 text-amber-800"
+                                      : "bg-white border border-gray-200 text-gray-500"
+                                  }`}
+                                >
+                                  {isAppLocked ? (
+                                    <Lock className="w-3 h-3" />
+                                  ) : (
+                                    <Unlock className="w-3 h-3" />
+                                  )}
+                                  <span>{isAppLocked ? "Locked" : "Open"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAppHidden(wId)}
+                                  title={isAppHidden ? "Show on rail" : "Hide from rail"}
+                                  className={`p-1.5 rounded-lg cursor-pointer ${
+                                    isAppHidden
+                                      ? "bg-red-100 text-red-600"
+                                      : "bg-white border border-gray-200 text-gray-500"
+                                  }`}
+                                >
+                                  {isAppHidden ? (
+                                    <EyeOff className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <Eye className="w-3.5 h-3.5" />
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. Change PIN */}
+                {lockPin && lockMode === "change" && (
+                  <div className="space-y-2">
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
+                      placeholder="Current PIN"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-center font-mono"
+                    />
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={newPinInput}
+                      onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ""))}
+                      placeholder="New 4-6 digit PIN"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-center font-mono"
+                    />
+                    {lockError && <p className="text-[11px] font-bold text-red-600">{lockError}</p>}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setLockMode("manage")}
+                        className="px-3 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold cursor-pointer"
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (pinInput !== lockPin) {
+                            setLockError("Current PIN is incorrect.");
+                            return;
+                          }
+                          if (newPinInput.length < 4) {
+                            setLockError("New PIN must be at least 4 digits.");
+                            return;
+                          }
+                          saveLockState(newPinInput, isLocked);
+                          setLockMode("manage");
+                        }}
+                        className="flex-1 py-2 rounded-xl bg-[#004aad] text-white text-xs font-bold cursor-pointer"
+                      >
+                        Save New PIN
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* 5. Delete Lock */}
+                {lockPin && lockMode === "delete" && (
+                  <div className="space-y-2">
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
+                      placeholder="Enter Current PIN to Delete"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-center font-mono"
+                    />
+                    {lockError && <p className="text-[11px] font-bold text-red-600">{lockError}</p>}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setLockMode("manage")}
+                        className="px-3 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold cursor-pointer"
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (pinInput !== lockPin) {
+                            setLockError("Incorrect PIN.");
+                            return;
+                          }
+                          saveLockState(null, false);
+                          setIsLockModalOpen(false);
+                        }}
+                        className="flex-1 py-2 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Confirm Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>,
+            document.body
+          )}
 
         {/* Close Button */}
         <button

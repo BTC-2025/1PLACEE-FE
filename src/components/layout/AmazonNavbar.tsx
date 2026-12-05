@@ -757,7 +757,7 @@ export const AmazonNavbar: React.FC = () => {
         <div
           className={`bg-white pl-3  pr-2 sm:pl-4 py-1 flex items-center justify-between text-[13px] h-[48px] border-b border-gray-200/80 shadow-2xs relative select-none transition-all duration-300 ease-in-out ${!isQuickBarOpen
             ? "mr-0"
-            : activePanel === "calendar" || activePanel === "calculator" || activePanel === "beta" || activePanel === "users" || activePanel === "notes" || activePanel === "customize"
+            : activePanel === "calendar" || activePanel === "calculator" || activePanel === "beta" || activePanel === "users" || activePanel === "notes" || activePanel === "customize" || activePanel === "clock" || activePanel === "tasks" || activePanel === "locker"
               ? "mr-[410px] sm:mr-[422px]"
               : "mr-[60px] sm:mr-[62px]"
             }`}

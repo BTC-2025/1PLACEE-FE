@@ -72,7 +72,7 @@ export const HeroBannerWithRoundCategories: React.FC = () => {
   return (
     <div className="w-full space-y-3 select-none">
       {/* ================= 1. BANNER CAROUSEL WITH SLIGHT LEFT & RIGHT SPACE ================= */}
-      <div className="w-full px-2.5 sm:px-4 lg:px-6 max-w-[1530px] mx-auto pt-2 sm:pt-0">
+      <div className="w-full px-2.5 sm:px-4 lg:px-6 max-w-[1530px] mx-auto pt-0.5 sm:pt-0.5">
         <div className="relative w-full overflow-hidden shadow-xs hover:shadow-md transition-shadow duration-300 rounded-2xl border border-gray-200/70 bg-white">
           <Link href={slide.href} className="block w-full cursor-pointer relative group">
             <div className="w-full relative flex items-center justify-center">
@@ -144,7 +144,7 @@ export const HeroBannerWithRoundCategories: React.FC = () => {
                 className="flex flex-col items-center text-center group cursor-pointer shrink-0 w-[88px] sm:w-[98px]"
               >
                 {/* Circular Avatar Container: Filled #73A5CA circle disk */}
-                <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#C0BFE3] p-2.5 shadow-sm border border-[#5d94bc] flex items-center justify-center group-hover:scale-105 group-hover:shadow-md transition-all duration-300 relative">
+                <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-gray-100 p-2.5 shadow-sm border border-gray-200 flex items-center justify-center group-hover:scale-105 group-hover:shadow-md transition-all duration-300 relative">
                   <img loading="lazy" decoding="async"
                     src={cat.image}
                     alt={cat.name}

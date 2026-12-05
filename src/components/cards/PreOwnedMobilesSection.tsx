@@ -22,26 +22,26 @@ export const PreOwnedMobilesSection: React.FC = () => {
   };
 
   // Determine current active poster and products list based on clicked tab
-  const currentPoster = 
+  const currentPoster =
     activeTab === "laptops"
       ? "/banners/preowned-laptops-poster.png"
       : activeTab === "more"
-      ? "/banners/preowned-more-poster.png"
-      : "/banners/preowned-poster.png";
+        ? "/banners/preowned-more-poster.png"
+        : "/banners/preowned-poster.png";
 
   const currentPosterAlt =
     activeTab === "laptops"
       ? "Pre-Owned Laptops Showcase"
       : activeTab === "more"
-      ? "More Pre-Owned Deals Showcase (PS5 & iPads)"
-      : "Pre-Owned Mobiles Showcase";
+        ? "More Pre-Owned Deals Showcase (PS5 & iPads)"
+        : "Pre-Owned Mobiles Showcase";
 
   const currentProducts =
     activeTab === "laptops"
       ? PRE_OWNED_LAPTOPS
       : activeTab === "more"
-      ? PRE_OWNED_MORE_DEALS
-      : PRE_OWNED_MOBILES;
+        ? PRE_OWNED_MORE_DEALS
+        : PRE_OWNED_MOBILES;
 
   return (
     <div className="w-full space-y-3 select-none my-4">
@@ -52,11 +52,10 @@ export const PreOwnedMobilesSection: React.FC = () => {
             setActiveTab("mobiles");
             if (scrollRef.current) scrollRef.current.scrollLeft = 0;
           }}
-          className={`text-lg sm:text-xl font-bold tracking-tight pb-1.5 cursor-pointer relative transition-colors ${
-            activeTab === "mobiles"
-              ? "text-gray-900 after:absolute after:bottom-[-9px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#6c5ce7]"
-              : "text-gray-500 hover:text-gray-800"
-          }`}
+          className={`text-lg sm:text-xl font-bold tracking-tight pb-1.5 cursor-pointer relative transition-colors ${activeTab === "mobiles"
+            ? "text-gray-900 after:absolute after:bottom-[-9px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#727275]"
+            : "text-gray-500 hover:text-gray-800"
+            }`}
         >
           Pre-Owned Mobiles
         </button>
@@ -66,11 +65,10 @@ export const PreOwnedMobilesSection: React.FC = () => {
             setActiveTab("laptops");
             if (scrollRef.current) scrollRef.current.scrollLeft = 0;
           }}
-          className={`text-base sm:text-lg font-semibold tracking-tight pb-1.5 cursor-pointer relative transition-colors ${
-            activeTab === "laptops"
-              ? "text-gray-900 after:absolute after:bottom-[-9px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#6c5ce7]"
-              : "text-gray-500 hover:text-gray-800"
-          }`}
+          className={`text-lg sm:text-xl font-bold tracking-tight pb-1.5 cursor-pointer relative transition-colors ${activeTab === "laptops"
+            ? "text-gray-900 after:absolute after:bottom-[-9px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#727275]"
+            : "text-gray-500 hover:text-gray-800"
+            }`}
         >
           Pre-Owned Laptops
         </button>
@@ -80,11 +78,10 @@ export const PreOwnedMobilesSection: React.FC = () => {
             setActiveTab("more");
             if (scrollRef.current) scrollRef.current.scrollLeft = 0;
           }}
-          className={`text-base sm:text-lg font-semibold tracking-tight pb-1.5 cursor-pointer relative transition-colors ${
-            activeTab === "more"
-              ? "text-gray-900 after:absolute after:bottom-[-9px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#6c5ce7]"
-              : "text-gray-500 hover:text-gray-800"
-          }`}
+          className={`text-lg sm:text-xl font-bold tracking-tight pb-1.5 cursor-pointer relative transition-colors ${activeTab === "more"
+            ? "text-gray-900 after:absolute after:bottom-[-9px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#727275]"
+            : "text-gray-500 hover:text-gray-800"
+            }`}
         >
           More Pre-Owned Deals
         </button>
@@ -92,7 +89,7 @@ export const PreOwnedMobilesSection: React.FC = () => {
 
       {/* Main Container with 2 parts: Left Device Poster + Right Slide Carousel with Navigation */}
       <div className="w-full flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch">
-        
+
         {/* 1. Left Feature Banner: Dynamically switches poster on tab click */}
         <Link
           href="/products"
@@ -107,8 +104,8 @@ export const PreOwnedMobilesSection: React.FC = () => {
         </Link>
 
         {/* 2. Right Products Carousel with Soft Lilac Background & Left/Right Arrows */}
-        <div className="flex-1 rounded-2xl bg-[#eeecfb] p-3 sm:p-4.5 relative flex items-center min-w-0 border border-[#e2e0f8]">
-          
+        <div className="flex-1 rounded-2xl bg-gray-100 p-3 sm:p-4.5 relative flex items-center min-w-0 border border-gray-200">
+
           {/* Left Arrow Button */}
           <button
             onClick={() => scroll("left")}
@@ -145,9 +142,8 @@ export const PreOwnedMobilesSection: React.FC = () => {
                     toggleWishlist(toWishlistProduct(product));
                   }}
                   aria-label="Add to wishlist"
-                  className={`absolute top-2.5 right-2.5 transition cursor-pointer z-10 p-1 ${
-                    (mounted && isInWishlist(product.id)) ? "text-red-500" : "text-gray-400 hover:text-red-500"
-                  }`}
+                  className={`absolute top-2.5 right-2.5 transition cursor-pointer z-10 p-1 ${(mounted && isInWishlist(product.id)) ? "text-red-500" : "text-gray-400 hover:text-red-500"
+                    }`}
                 >
                   <Heart className={`w-4 h-4 stroke-[1.8] ${(mounted && isInWishlist(product.id)) ? "fill-red-500" : ""}`} />
                 </button>
