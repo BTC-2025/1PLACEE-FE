@@ -82,8 +82,8 @@ const WIDGETS_METADATA: Record<RailWidgetId, WidgetMeta> = {
     id: "tasks",
     label: "Tasks & Team",
     category: "Productivity",
-    icon: <CheckSquare className="w-5 h-5 text-[#004aad] stroke-[2.2]" />,
-    tagColor: "bg-blue-50 text-[#004aad] border-blue-200",
+    icon: <CheckSquare className="w-5 h-5 text-[#FF6347] stroke-[2.2]" />,
+    tagColor: "bg-[#fff1ee] text-[#FF6347] border-[#FF6347]/30",
   },
 };
 

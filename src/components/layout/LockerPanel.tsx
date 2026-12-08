@@ -88,7 +88,7 @@ export const LockerPanel: React.FC = () => {
       if (pin) localStorage.setItem("1placee_rail_lock_pin", pin);
       else localStorage.removeItem("1placee_rail_lock_pin");
       localStorage.setItem("1placee_rail_is_locked", String(locked));
-    } catch {}
+    } catch { }
     notifyLockerChange();
   };
 
@@ -96,7 +96,7 @@ export const LockerPanel: React.FC = () => {
     setAppLocks(next);
     try {
       localStorage.setItem("1placee_rail_app_pins", JSON.stringify(next));
-    } catch {}
+    } catch { }
     notifyLockerChange();
   };
 
@@ -107,23 +107,21 @@ export const LockerPanel: React.FC = () => {
     setHiddenApps(next);
     try {
       localStorage.setItem("1placee_rail_hidden_apps", JSON.stringify(next));
-    } catch {}
+    } catch { }
     notifyLockerChange();
   };
 
   return (
-    <aside className="fixed top-[68px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-40 flex flex-col">
+    <aside className="fixed top-[64px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-40 flex flex-col">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-[#004aad]/5 to-transparent">
+      <div className="h-[48px] px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-[#004aad]/5 to-transparent">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-[#004aad] text-white flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
           <div>
             <h2 className="text-sm font-black text-gray-900">Side Rail Locker</h2>
-            <p className="text-[10px] text-gray-500">
-              Individual / Master Lock · Hide · Pin Apps
-            </p>
+
           </div>
         </div>
         <button
@@ -146,9 +144,8 @@ export const LockerPanel: React.FC = () => {
             </p>
             {masterPin && (
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  isAllLocked ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"
-                }`}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isAllLocked ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"
+                  }`}
               >
                 {isAllLocked ? "Locked" : "Unlocked"}
               </span>
@@ -327,8 +324,8 @@ export const LockerPanel: React.FC = () => {
                       {appPin === "MASTER"
                         ? "Locked (Master PIN)"
                         : appPin
-                        ? "Locked (Custom PIN)"
-                        : "No individual lock"}
+                          ? "Locked (Custom PIN)"
+                          : "No individual lock"}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
@@ -340,11 +337,10 @@ export const LockerPanel: React.FC = () => {
                         setCustomAppPin("");
                       }}
                       title="Set individual or master lock"
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer ${
-                        appPin
-                          ? "bg-amber-100 text-amber-800"
-                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                      }`}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer ${appPin
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                        }`}
                     >
                       {appPin ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
                       <span>{appPin ? "Locked" : "Lock"}</span>
@@ -355,11 +351,10 @@ export const LockerPanel: React.FC = () => {
                       type="button"
                       onClick={() => togglePinned(wId)}
                       title={isPinned ? "Unpin from rail" : "Pin to rail"}
-                      className={`p-1.5 rounded-lg cursor-pointer ${
-                        isPinned
-                          ? "bg-blue-50 text-[#004aad]"
-                          : "bg-gray-100 text-gray-400"
-                      }`}
+                      className={`p-1.5 rounded-lg cursor-pointer ${isPinned
+                        ? "bg-blue-50 text-[#004aad]"
+                        : "bg-gray-100 text-gray-400"
+                        }`}
                     >
                       {isPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
                     </button>
@@ -369,11 +364,10 @@ export const LockerPanel: React.FC = () => {
                       type="button"
                       onClick={() => toggleHideApp(wId)}
                       title={isHidden ? "Show on rail" : "Hide from rail"}
-                      className={`p-1.5 rounded-lg cursor-pointer ${
-                        isHidden
-                          ? "bg-red-100 text-red-600"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
+                      className={`p-1.5 rounded-lg cursor-pointer ${isHidden
+                        ? "bg-red-100 text-red-600"
+                        : "bg-gray-100 text-gray-600"
+                        }`}
                     >
                       {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>

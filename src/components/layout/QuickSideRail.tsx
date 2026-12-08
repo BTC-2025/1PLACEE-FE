@@ -101,13 +101,13 @@ const WIDGET_LOOKUP: Record<RailWidgetId, WidgetConfig> = {
   tasks: {
     id: "tasks",
     label: "Tasks & Team",
-    icon: <CheckSquare className="w-5 h-5 text-[#004aad] stroke-[2.2]" />,
-    activeBg: "bg-[#eff6ff]",
-    activeBorder: "border-[#004aad]",
-    defaultBg: "bg-[#eff6ff] hover:bg-[#dbeafe]",
-    editBorder: "border-[#004aad]",
-    editActiveBg: "bg-[#eff6ff]",
-    iconColor: "text-[#004aad]",
+    icon: <CheckSquare className="w-5 h-5 text-[#ff6347aa] stroke-[2.2]" />,
+    activeBg: "bg-[#fff1ee]",
+    activeBorder: "border-[#FF6347]",
+    defaultBg: "bg-[#fff1ee] hover:bg-[#ffe4de]",
+    editBorder: "border-[#FF6347]",
+    editActiveBg: "bg-[#fff1ee]",
+    iconColor: "text-[#ff6347aa]",
   },
   clock: {
     id: "clock",
@@ -190,7 +190,7 @@ export const QuickSideRail: React.FC = () => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
       try {
         localStorage.setItem("1placee_rail_locked_apps", JSON.stringify(next));
-      } catch {}
+      } catch { }
       return next;
     });
   };
@@ -200,7 +200,7 @@ export const QuickSideRail: React.FC = () => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
       try {
         localStorage.setItem("1placee_rail_hidden_apps", JSON.stringify(next));
-      } catch {}
+      } catch { }
       return next;
     });
   };
@@ -236,7 +236,7 @@ export const QuickSideRail: React.FC = () => {
         setAppPins(ap ? JSON.parse(ap) : {});
         const ha = localStorage.getItem("1placee_rail_hidden_apps");
         setHiddenApps(ha ? JSON.parse(ha) : []);
-      } catch {}
+      } catch { }
     };
     window.addEventListener("1placee-locker-updated", sync);
     return () => window.removeEventListener("1placee-locker-updated", sync);
@@ -291,24 +291,24 @@ export const QuickSideRail: React.FC = () => {
     >
       {/* Top Section */}
       <div className="h-[48px] w-full flex items-center justify-center border-b border-gray-200/90 shrink-0">
-          <button
-            onClick={() => togglePanel("beta")}
-            title="Beta Ecosystem Applications"
-            aria-label="Beta Applications"
-            className={`w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center p-0.5 shadow-2xs hover:scale-105 transition-all cursor-pointer ${activePanel === "beta"
-              ? "border-[#004aad] bg-[#eff6ff] ring-2 ring-[#93c5fd]"
-              : isDarkRail
-                ? "border-slate-700 bg-slate-800/80"
-                : "border-[#cbe1f7] bg-[#f8fbff]"
-              }`}
-          >
-            <img
-              src="/side-b-logo.png"
-              alt="Brand B Logo"
-              className="w-full h-full object-contain"
-            />
-          </button>
-        </div>
+        <button
+          onClick={() => togglePanel("beta")}
+          title="Beta Ecosystem Applications"
+          aria-label="Beta Applications"
+          className={`w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center p-0.5 shadow-2xs hover:scale-105 transition-all cursor-pointer ${activePanel === "beta"
+            ? "border-[#004aad] bg-[#eff6ff] ring-2 ring-[#93c5fd]"
+            : isDarkRail
+              ? "border-slate-700 bg-slate-800/80"
+              : "border-[#cbe1f7] bg-[#f8fbff]"
+            }`}
+        >
+          <img
+            src="/side-b-logo.png"
+            alt="Brand B Logo"
+            className="w-full h-full object-contain"
+          />
+        </button>
+      </div>
 
       {/* Main Apps / Quick Tools Vertical List: Follows custom widgetOrder */}
       <div className="flex-1 flex flex-col items-center gap-3 w-full overflow-y-auto no-scrollbar py-3">
@@ -387,9 +387,8 @@ export const QuickSideRail: React.FC = () => {
         {isEditPinsMode && (
           <>
             <span
-              className={`text-[9px] font-black tracking-wider text-center leading-none ${
-                isDarkRail ? "text-slate-200" : "text-[#1e293b]"
-              }`}
+              className={`text-[9px] font-black tracking-wider text-center leading-none ${isDarkRail ? "text-slate-200" : "text-[#1e293b]"
+                }`}
             >
               EDIT PINS
             </span>
@@ -509,15 +508,14 @@ export const QuickSideRail: React.FC = () => {
           onClick={() => togglePanel("locker")}
           title="Side Rail Locker & Privacy"
           aria-label="Side Rail Locker"
-          className={`relative w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${
-            activePanel === "locker"
+          className={`relative w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${activePanel === "locker"
               ? "border-[#004aad] bg-blue-50 text-[#004aad]"
               : lockPin && isLocked
-              ? "border-amber-500 bg-amber-50 text-amber-600"
-              : isDarkRail
-              ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
-              : "border-gray-200 hover:border-[#1559ac] text-gray-500 hover:text-[#1559ac] bg-white hover:bg-gray-50"
-          }`}
+                ? "border-amber-500 bg-amber-50 text-amber-600"
+                : isDarkRail
+                  ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
+                  : "border-gray-200 hover:border-[#1559ac] text-gray-500 hover:text-[#1559ac] bg-white hover:bg-gray-50"
+            }`}
         >
           {lockPin && isLocked ? (
             <Lock className="w-4 h-4 stroke-[2.2]" />
@@ -551,14 +549,14 @@ export const QuickSideRail: React.FC = () => {
                         {lockMode === "unlock"
                           ? "Enter PIN to unlock this app"
                           : lockMode === "change"
-                          ? "Change Master Lock PIN"
-                          : lockMode === "delete"
-                          ? "Delete Lock PIN"
-                          : lockPin
-                          ? isLocked
-                            ? "All Apps: Locked"
-                            : `Unlocked · ${lockedApps.length} individual app(s) locked`
-                          : "Set a PIN to lock all or individual apps"}
+                            ? "Change Master Lock PIN"
+                            : lockMode === "delete"
+                              ? "Delete Lock PIN"
+                              : lockPin
+                                ? isLocked
+                                  ? "All Apps: Locked"
+                                  : `Unlocked · ${lockedApps.length} individual app(s) locked`
+                                : "Set a PIN to lock all or individual apps"}
                       </p>
                     </div>
                   </div>
@@ -691,11 +689,10 @@ export const QuickSideRail: React.FC = () => {
                                   type="button"
                                   onClick={() => toggleAppLock(wId)}
                                   title={isAppLocked ? "Unlock this app" : "Lock this app"}
-                                  className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer ${
-                                    isAppLocked
+                                  className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer ${isAppLocked
                                       ? "bg-amber-100 text-amber-800"
                                       : "bg-white border border-gray-200 text-gray-500"
-                                  }`}
+                                    }`}
                                 >
                                   {isAppLocked ? (
                                     <Lock className="w-3 h-3" />
@@ -708,11 +705,10 @@ export const QuickSideRail: React.FC = () => {
                                   type="button"
                                   onClick={() => toggleAppHidden(wId)}
                                   title={isAppHidden ? "Show on rail" : "Hide from rail"}
-                                  className={`p-1.5 rounded-lg cursor-pointer ${
-                                    isAppHidden
+                                  className={`p-1.5 rounded-lg cursor-pointer ${isAppHidden
                                       ? "bg-red-100 text-red-600"
                                       : "bg-white border border-gray-200 text-gray-500"
-                                  }`}
+                                    }`}
                                 >
                                   {isAppHidden ? (
                                     <EyeOff className="w-3.5 h-3.5" />

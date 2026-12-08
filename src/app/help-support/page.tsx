@@ -104,10 +104,28 @@ export default function HelpSupportPage() {
     return matchesCat && matchesQuery;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !message.trim()) return;
-    setTicketId(`1P-${Math.floor(100000 + Math.random() * 900000)}`);
+    const generatedId = `1P-${Math.floor(100000 + Math.random() * 900000)}`;
+    setTicketId(generatedId);
+    try {
+      await fetch("http://localhost:4000/api/v1/admin/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Vinothkumar",
+          email: "vinothkumar@1placee.com",
+          platform: "B2C",
+          subject: `${subject.trim()} — ${message.trim()}`,
+          category: "Customer Help & Support",
+          referenceId: orderId.trim() || generatedId,
+          priority: "Medium",
+        }),
+      });
+    } catch {
+      // keep local confirmation even if backend is offline
+    }
     setSubject("");
     setOrderId("");
     setMessage("");
