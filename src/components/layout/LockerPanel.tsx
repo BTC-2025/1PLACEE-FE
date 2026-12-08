@@ -112,16 +112,15 @@ export const LockerPanel: React.FC = () => {
   };
 
   return (
-    <aside className="fixed top-[64px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-40 flex flex-col">
+    <aside className="fixed top-[64px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col">
       {/* Header */}
-      <div className="h-[48px] px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-[#004aad]/5 to-transparent">
+      <div className="h-[48px] px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-white">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-[#004aad] text-white flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
           <div>
             <h2 className="text-sm font-black text-gray-900">Side Rail Locker</h2>
-
           </div>
         </div>
         <button

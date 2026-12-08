@@ -104,13 +104,16 @@ export default function HelpSupportPage() {
     return matchesCat && matchesQuery;
   });
 
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !message.trim()) return;
-    const generatedId = `1P-${Math.floor(100000 + Math.random() * 900000)}`;
-    setTicketId(generatedId);
+    setSubmitError(null);
+    setTicketId(null);
     try {
-      await fetch("http://localhost:4000/api/v1/admin/tickets", {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+      const res = await fetch(`${apiUrl}/admin/tickets`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -118,17 +121,21 @@ export default function HelpSupportPage() {
           email: "vinothkumar@1placee.com",
           platform: "B2C",
           subject: `${subject.trim()} — ${message.trim()}`,
-          category: "Customer Help & Support",
-          referenceId: orderId.trim() || generatedId,
+          category: topic,
+          referenceId: orderId.trim() || undefined,
           priority: "Medium",
         }),
       });
-    } catch {
-      // keep local confirmation even if backend is offline
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+      const ticket = await res.json();
+      setTicketId(ticket.referenceId || ticket.id);
+      setSubject("");
+      setOrderId("");
+      setMessage("");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not submit. Please try again.";
+      setSubmitError(msg);
     }
-    setSubject("");
-    setOrderId("");
-    setMessage("");
   };
 
   return (

@@ -185,9 +185,9 @@ export const TasksPanel: React.FC = () => {
   const tomorrowDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 
   return (
-    <aside className="fixed top-[68px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col">
+    <aside className="fixed top-[64px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col">
       {/* Header matching Time & Clocks (clean white subnav height) */}
-      <div className="px-4 h-[44px] border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+      <div className="px-4 h-[48px] border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
         <div className="flex items-center gap-2">
           <CheckSquare className="w-4 h-4 text-[#FF6347] stroke-[2.2]" />
           <h2 className="text-sm font-black text-gray-900">Tasks</h2>
@@ -203,7 +203,7 @@ export const TasksPanel: React.FC = () => {
 
       {/* Top Bar: All tasks ▾ | My Plan | Search */}
       <div className="px-3 py-2 border-b border-gray-100 relative z-20">
-        <div className="flex items-center justify-between gap-1.5">
+        <div className="flex  gap-1.5">
           {/* 1. All tasks ▾ dropdown */}
           <div className="relative">
             <button
