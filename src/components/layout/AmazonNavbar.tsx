@@ -262,9 +262,8 @@ export const AmazonNavbar: React.FC = () => {
                 style={{
                   height: "33.6px",
                 }}
-                className={`topnav-glass-btn group flex items-center gap-2 px-3 py-1 rounded-full border shadow-sm cursor-pointer select-none ${
-                  isLocationOpen ? "is-active" : ""
-                }`}
+                className={`topnav-glass-btn group flex items-center gap-2 px-3 py-1 rounded-full border shadow-sm cursor-pointer select-none ${isLocationOpen ? "is-active" : ""
+                  }`}
               >
                 <MapPin className="w-5 h-5 text-white stroke-[2] shrink-0" />
                 <div className="flex flex-col text-left leading-tight">
@@ -320,11 +319,10 @@ export const AmazonNavbar: React.FC = () => {
                             setLocationSearch("");
                             setIsLocationOpen(false);
                           }}
-                          className={`w-full px-4 py-2 text-left text-xs flex items-center justify-between transition cursor-pointer ${
-                            isSelected
-                              ? "bg-blue-50/60 text-[#004aad] font-bold"
-                              : "text-gray-700 hover:bg-gray-50 font-medium"
-                          }`}
+                          className={`w-full px-4 py-2 text-left text-xs flex items-center justify-between transition cursor-pointer ${isSelected
+                            ? "bg-blue-50/60 text-[#004aad] font-bold"
+                            : "text-gray-700 hover:bg-gray-50 font-medium"
+                            }`}
                         >
                           <span>{city}</span>
                           {isSelected && (
@@ -505,22 +503,20 @@ export const AmazonNavbar: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setNotifFilter("all")}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${
-                        notifFilter === "all"
-                          ? "bg-[#004aad] text-white"
-                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                      }`}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${notifFilter === "all"
+                        ? "bg-[#004aad] text-white"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                        }`}
                     >
                       All ({notifications.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setNotifFilter("unread")}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${
-                        notifFilter === "unread"
-                          ? "bg-[#004aad] text-white"
-                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                      }`}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${notifFilter === "unread"
+                        ? "bg-[#004aad] text-white"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                        }`}
                     >
                       Unread ({unreadNotifCount})
                     </button>
@@ -541,9 +537,8 @@ export const AmazonNavbar: React.FC = () => {
                             );
                             setIsNotifOpen(false);
                           }}
-                          className={`block px-4 py-3 transition hover:bg-gray-50 ${
-                            n.unread ? "bg-blue-50/50" : "bg-white"
-                          }`}
+                          className={`block px-4 py-3 transition hover:bg-gray-50 ${n.unread ? "bg-blue-50/50" : "bg-white"
+                            }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
@@ -638,7 +633,7 @@ export const AmazonNavbar: React.FC = () => {
                   <User className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex flex-col text-left leading-tight  sm:flex">
-                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px]">Vinothkumar</span>
+                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px]">Vinoth</span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-white transition-all duration-200" />
               </button>
@@ -667,7 +662,7 @@ export const AmazonNavbar: React.FC = () => {
                     </div>
 
                     <p className="text-base font-black text-slate-900 leading-tight">
-                      Vinothkumar
+                      Vinoth
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5">
                       vinothkumar@1place.in

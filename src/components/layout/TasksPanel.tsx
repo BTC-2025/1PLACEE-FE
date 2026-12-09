@@ -46,6 +46,7 @@ export const TasksPanel: React.FC = () => {
   const [activeLabelFilter, setActiveLabelFilter] = useState<string | null>(null);
   const [isAllTasksMenuOpen, setIsAllTasksMenuOpen] = useState(false);
   const [isReportingHover, setIsReportingHover] = useState(false);
+  const [isMyPlanListOpen, setIsMyPlanListOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
@@ -53,6 +54,11 @@ export const TasksPanel: React.FC = () => {
   const [newPlanDesc, setNewPlanDesc] = useState("");
   const [parentPlan, setParentPlan] = useState("No Parent");
   const [projectLayout, setProjectLayout] = useState<"List" | "Board" | "Calendar" | "Table">("List");
+  const [workspaces, setWorkspaces] = useState<string[]>(["My Projects"]);
+  const [selectedWorkspace, setSelectedWorkspace] = useState("My Projects");
+  const [showAddTeamInput, setShowAddTeamInput] = useState(false);
+  const [newTeamName, setNewTeamName] = useState("");
+  const [projectAccess, setProjectAccess] = useState<"Restricted" | "Team">("Restricted");
 
   // Board / Sections (Title + Description)
   const [sections, setSections] = useState<{ id: string; title: string; description: string }[]>([
@@ -64,6 +70,23 @@ export const TasksPanel: React.FC = () => {
 
   // Collapsible Task Composer (so the list stays clean!)
   const [showTaskComposer, setShowTaskComposer] = useState(false);
+  const [isMoreTaskOptsOpen, setIsMoreTaskOptsOpen] = useState(false);
+  const [showDescField, setShowDescField] = useState(false);
+  const [showPriorityField, setShowPriorityField] = useState(false);
+  const [showReminderField, setShowReminderField] = useState(false);
+  const [showLabelsField, setShowLabelsField] = useState(false);
+  const [showDateField, setShowDateField] = useState(false);
+  const [showDeadlineField, setShowDeadlineField] = useState(false);
+  const [deadline, setDeadline] = useState("");
+  const [showLocationField, setShowLocationField] = useState(false);
+  const [location, setLocation] = useState("");
+  const [customLabels, setCustomLabels] = useState<string[]>(AVAILABLE_LABELS);
+  const [newLabelInput, setNewLabelInput] = useState("");
+  const [isExtractMode, setIsExtractMode] = useState(false);
+  const [extractText, setExtractText] = useState("");
+  const [extractUrl, setExtractUrl] = useState("");
+  const [showExtractAttach, setShowExtractAttach] = useState(false);
+  const extractFileRef = useRef<HTMLInputElement | null>(null);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
@@ -201,10 +224,10 @@ export const TasksPanel: React.FC = () => {
         </button>
       </div>
 
-      {/* Top Bar: All tasks ▾ | My Plan | Search */}
+      {/* Top Bar: All tasks â–¾ | My Plan | Search */}
       <div className="px-3 py-2 border-b border-gray-100 relative z-20">
         <div className="flex  gap-1.5">
-          {/* 1. All tasks ▾ dropdown */}
+          {/* 1. All tasks â–¾ dropdown */}
           <div className="relative">
             <button
               type="button"
@@ -244,7 +267,7 @@ export const TasksPanel: React.FC = () => {
                   </button>
                 ))}
 
-                {/* Reporting ▸ with right-side hover submenu */}
+                {/* Reporting â–¸ with right-side hover submenu */}
                 <div
                   className="relative"
                   onMouseEnter={() => setIsReportingHover(true)}
@@ -287,14 +310,63 @@ export const TasksPanel: React.FC = () => {
             )}
           </div>
 
-          {/* 2. My Plan button */}
-          <button
-            type="button"
-            onClick={() => setIsProjectModalOpen(true)}
-            className="px-2.5 py-1.5 rounded-lg border border-gray-200 hover:border-[#FF6347] text-xs font-bold text-gray-700 hover:text-[#FF6347] cursor-pointer"
-          >
-            My Plan
-          </button>
+          {/* 2. My Plan (click = Add Project modal, down-arrow / right-click = Existing Projects list) */}
+          <div className="relative flex items-center">
+            <div className="flex items-center rounded-lg border border-gray-200 hover:border-[#FF6347] overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setIsProjectModalOpen(true)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setIsMyPlanListOpen((p) => !p);
+                }}
+                className="px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:text-[#FF6347] cursor-pointer"
+              >
+                My Plan
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMyPlanListOpen((p) => !p)}
+                title="Show existing plans"
+                className="px-1.5 py-1.5 border-l border-gray-200 text-gray-500 hover:text-[#FF6347] hover:bg-[#fff1ee] cursor-pointer"
+              >
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {isMyPlanListOpen && (
+              <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-50">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveProjectId("all");
+                    setIsMyPlanListOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-[#fff1ee] hover:text-[#FF6347] cursor-pointer ${
+                    activeProjectId === "all" ? "text-[#FF6347] bg-[#fff1ee]/60" : "text-gray-700"
+                  }`}
+                >
+                  All Plans ({tasks.length})
+                </button>
+                {projects.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveProjectId(p.id);
+                      setProjectId(p.id);
+                      setIsMyPlanListOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 text-xs font-semibold hover:bg-[#fff1ee] hover:text-[#FF6347] cursor-pointer truncate ${
+                      activeProjectId === p.id ? "text-[#FF6347] bg-[#fff1ee]/60" : "text-gray-700"
+                    }`}
+                  >
+                    # {p.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* 3. Search button */}
           <button
@@ -371,6 +443,54 @@ export const TasksPanel: React.FC = () => {
                 </div>
 
                 <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Workspace</label>
+                  <select
+                    value={selectedWorkspace}
+                    onChange={(e) => {
+                      if (e.target.value === "__ADD_TEAM__") {
+                        setShowAddTeamInput(true);
+                      } else {
+                        setSelectedWorkspace(e.target.value);
+                        setShowAddTeamInput(false);
+                      }
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white"
+                  >
+                    {workspaces.map((ws) => (
+                      <option key={ws} value={ws}>
+                        {ws}
+                      </option>
+                    ))}
+                    <option value="__ADD_TEAM__">+ Add a team</option>
+                  </select>
+                  {showAddTeamInput && (
+                    <div className="mt-1.5 flex gap-1.5">
+                      <input
+                        type="text"
+                        value={newTeamName}
+                        onChange={(e) => setNewTeamName(e.target.value)}
+                        placeholder="Team workspace name..."
+                        className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const clean = newTeamName.trim();
+                          if (!clean) return;
+                          if (!workspaces.includes(clean)) setWorkspaces((prev) => [...prev, clean]);
+                          setSelectedWorkspace(clean);
+                          setNewTeamName("");
+                          setShowAddTeamInput(false);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#FF6347] text-white text-xs font-bold cursor-pointer"
+                      >
+                        Add Team
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">
                     Parent project
                   </label>
@@ -386,6 +506,27 @@ export const TasksPanel: React.FC = () => {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Access</label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProjectAccess((prev) => (prev === "Restricted" ? "Team" : "Restricted"))
+                    }
+                    className="w-full p-2.5 rounded-xl border border-gray-200 bg-gray-50 hover:border-gray-300 flex items-center gap-2.5 text-left cursor-pointer"
+                  >
+                    <Users className="w-4 h-4 text-gray-500 shrink-0" />
+                    <div>
+                      <p className="text-xs font-bold text-gray-800">{projectAccess}</p>
+                      <p className="text-[10px] text-gray-500">
+                        {projectAccess === "Restricted"
+                          ? "Only invited people can edit"
+                          : "Everyone in workspace can edit"}
+                      </p>
+                    </div>
+                  </button>
                 </div>
 
                 <div>
@@ -430,46 +571,16 @@ export const TasksPanel: React.FC = () => {
           document.body
         )}
 
-      {/* Compact Todoist-style Action Taskbar: Left (+) More Options | Right Close/Cancel */}
-      <div className="px-3 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 flex-1">
-          <button
-            type="button"
-            onClick={() => {
-              setShowTaskComposer((p) => !p);
-              setShowAddSection(false);
-            }}
-            className="py-1.5 px-3 rounded-xl bg-[#FF6347] hover:bg-[#e55338] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{editingTaskId ? "Edit Task" : "Add Task"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setShowAddSection((p) => !p);
-              setShowTaskComposer(false);
-            }}
-            className="py-1.5 px-2.5 rounded-xl bg-white border border-gray-200 hover:border-[#FF6347] text-gray-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <LayoutGrid className="w-3.5 h-3.5 text-[#FF6347]" />
-            <span>Board</span>
-          </button>
-        </div>
-        {(showTaskComposer || showAddSection) && (
-          <button
-            type="button"
-            onClick={() => {
-              setShowTaskComposer(false);
-              setShowAddSection(false);
-              setEditingTaskId(null);
-            }}
-            title="Cancel"
-            className="p-1.5 rounded-full hover:bg-gray-200 text-gray-500 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
+      {/* Centered + Add Task Button Row (Board button removed) */}
+      <div className="px-3 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-center">
+        <button
+          type="button"
+          onClick={() => setShowTaskComposer((p) => !p)}
+          className="py-1.5 px-5 rounded-full bg-[#FF6347] hover:bg-[#e55338] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>{editingTaskId ? "Edit Task" : "Add Task"}</span>
+        </button>
       </div>
 
       {/* Add Board / Section Form */}
@@ -510,130 +621,296 @@ export const TasksPanel: React.FC = () => {
       )}
 
       {/* Collapsible Task Composer */}
-      {showTaskComposer && (
-        <form onSubmit={handleSaveTask} className="p-3 border-b border-gray-200 bg-gray-50/90 space-y-2">
-          <div className="flex items-center gap-1.5">
+      {/* Task Capture Assist (Extract Tasks Mode) */}
+      {showTaskComposer && isExtractMode && (
+        <div className="m-3 p-3 rounded-2xl border border-gray-200 bg-white shadow-sm space-y-2.5">
+          <p className="text-xs font-bold text-gray-600">Task Capture Assist</p>
+          <textarea
+            rows={3}
+            value={extractText}
+            onChange={(e) => setExtractText(e.target.value)}
+            placeholder="Paste notes, upload a doc, or dictate your thoughts..."
+            className="w-full text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none resize-none"
+          />
+          {showExtractAttach && (
+            <div className="p-2 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={extractUrl}
+                  onChange={(e) => setExtractUrl(e.target.value)}
+                  placeholder="Paste file/page URL..."
+                  className="flex-1 px-2 py-1 rounded-lg border border-gray-200 bg-white text-[11px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!extractUrl.trim()) return;
+                    setExtractText((prev) => `${prev ? prev + "\n" : ""}Review: ${extractUrl.trim()}`);
+                    setExtractUrl("");
+                    setShowExtractAttach(false);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#FF6347] text-white text-[10px] font-bold cursor-pointer"
+                >
+                  Add URL
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => extractFileRef.current?.click()}
+                className="w-full py-1.5 rounded-lg border border-dashed border-gray-300 bg-white text-[11px] font-bold text-gray-600 hover:border-[#FF6347] cursor-pointer"
+              >
+                Upload Local File (.txt, .md, .csv)
+              </button>
+              <input
+                ref={extractFileRef}
+                type="file"
+                accept=".txt,.md,.csv,text/plain"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === "string") {
+                      setExtractText((prev) => (prev ? `${prev}\n${reader.result}` : (reader.result as string)));
+                    }
+                  };
+                  reader.readAsText(file);
+                  setShowExtractAttach(false);
+                }}
+                className="hidden"
+              />
+            </div>
+          )}
+          <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setShowExtractAttach((p) => !p)}
+              title="Attach local file or URL"
+              className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsExtractMode(false);
+                  setShowExtractAttach(false);
+                }}
+                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              {extractText.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const lines = extractText
+                      .split(/\r?\n/)
+                      .map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim())
+                      .filter(Boolean);
+                    lines.forEach((line) => {
+                      addTask({
+                        title: line,
+                        completed: false,
+                        priority: "P2",
+                        dueDate,
+                        dueTime,
+                        reminder,
+                        repeat: "None",
+                        labels: [],
+                        projectId,
+                      });
+                    });
+                    setExtractText("");
+                    setIsExtractMode(false);
+                    setShowTaskComposer(false);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#FF6347] hover:bg-[#e55338] text-white text-xs font-bold cursor-pointer"
+                >
+                  Extract
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleVoiceRecord}
+                  className="w-7 h-7 rounded-lg bg-[#FF6347] text-white flex items-center justify-center cursor-pointer"
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showTaskComposer && !isExtractMode && (
+        <form onSubmit={handleSaveTask} className="m-3 p-2 rounded-2xl border border-gray-200 bg-white shadow-sm space-y-2 relative">
+          {/* Single-line Image 2 Bar: [+] [Input...] [X] [Mic/Add] */}
+          <div className="flex items-center gap-1.5 relative">
+            <button
+              type="button"
+              onClick={() => setIsMoreTaskOptsOpen((p) => !p)}
+              title="Task options"
+              className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+
+            {isMoreTaskOptsOpen && (
+              <div className="absolute left-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-50 text-xs font-semibold text-gray-700">
+                <button type="button" onClick={() => { setIsExtractMode(true); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-[#fff1ee] text-[#FF6347] font-bold border-b border-gray-100 cursor-pointer">Extract tasks...</button>
+                <button type="button" onClick={() => { setShowDescField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Description</button>
+                <button type="button" onClick={() => { setShowDateField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Date &amp; Time</button>
+                <button type="button" onClick={() => { fileInputRef.current?.click(); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Attachment</button>
+                <button type="button" onClick={() => { setShowPriorityField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Priority</button>
+                <button type="button" onClick={() => { setShowReminderField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Reminders &amp; Repeat</button>
+                <button type="button" onClick={() => { setShowLabelsField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Labels</button>
+                <button type="button" onClick={() => { setShowDeadlineField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Deadline</button>
+                <button type="button" onClick={() => { setShowLocationField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Location</button>
+              </div>
+            )}
+
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Task title or use mic..."
-              className="flex-1 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold focus:border-[#FF6347] focus:outline-none"
+              placeholder="Learn 5 local phrases daily at 8pm"
+              className="flex-1 min-w-0 text-xs font-semibold text-gray-900 placeholder:text-gray-400 focus:outline-none px-1"
             />
+
             <button
               type="button"
-              onClick={handleVoiceRecord}
-              className={`p-2 rounded-xl border cursor-pointer ${isListening ? "bg-red-500 text-white animate-pulse" : "bg-white border-gray-200 text-gray-600"
+              onClick={() => {
+                setShowTaskComposer(false);
+                setEditingTaskId(null);
+                setIsMoreTaskOptsOpen(false);
+              }}
+              title="Close"
+              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 shrink-0 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {title.trim() ? (
+              <button
+                type="submit"
+                className="px-2.5 py-1.5 rounded-lg bg-[#FF6347] hover:bg-[#e55338] text-white text-xs font-bold shrink-0 cursor-pointer"
+              >
+                {editingTaskId ? "Save" : "Add"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleVoiceRecord}
+                title="Voice add task"
+                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 cursor-pointer ${
+                  isListening ? "bg-red-600 text-white animate-pulse" : "bg-[#FF6347] text-white"
                 }`}
-            >
-              {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="p-2 rounded-xl bg-white border border-gray-200 text-gray-600 cursor-pointer"
-            >
-              <ImageIcon className="w-3.5 h-3.5" />
-            </button>
-            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
+              >
+                {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+              </button>
+            )}
           </div>
 
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Description..."
-            className="w-full px-3 py-1 rounded-lg border border-gray-200 bg-white text-[11px]"
-          />
+          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
 
-          <div className="grid grid-cols-3 gap-1.5">
-            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="px-1.5 py-1 rounded-lg border border-gray-200 bg-white text-[10px] font-bold" />
-            <input type="time" value={dueTime} onChange={(e) => setDueTime(e.target.value)} className="px-1.5 py-1 rounded-lg border border-gray-200 bg-white text-[10px] font-bold" />
-            <select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)} className="px-1.5 py-1 rounded-lg border border-gray-200 bg-white text-[10px] font-bold">
-              <option value="P1">P1 High</option>
-              <option value="P2">P2 Medium</option>
-              <option value="P3">P3 Low</option>
-            </select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-1.5">
-            <div className="flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 bg-white">
-              <Bell className="w-3 h-3 text-[#FF6347]" />
-              <select value={reminder} onChange={(e) => setReminder(e.target.value)} className="w-full text-[10px] font-bold bg-transparent">
+          {showDescField && (
+            <div className="flex items-center gap-1">
+              <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description..." className="flex-1 px-2.5 py-1 rounded-lg border border-gray-200 text-[11px]" />
+              <button type="button" onClick={() => setShowDescField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+            </div>
+          )}
+          {showDateField && (
+            <div className="flex items-center gap-1">
+              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold" />
+              <input type="time" value={dueTime} onChange={(e) => setDueTime(e.target.value)} className="w-24 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold" />
+              <button type="button" onClick={() => setShowDateField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+            </div>
+          )}
+          {showPriorityField && (
+            <div className="flex items-center gap-1">
+              <select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
+                <option value="P1">P1 High</option>
+                <option value="P2">P2 Medium</option>
+                <option value="P3">P3 Low</option>
+              </select>
+              <button type="button" onClick={() => setShowPriorityField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+            </div>
+          )}
+          {showReminderField && (
+            <div className="flex items-center gap-1">
+              <select value={reminder} onChange={(e) => setReminder(e.target.value)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
                 <option value="At time">At time</option>
                 <option value="10 mins before">10m before</option>
                 <option value="30 mins before">30m before</option>
                 <option value="1 hour before">1h before</option>
               </select>
-            </div>
-            <div className="flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 bg-white">
-              <Repeat className="w-3 h-3 text-[#FF6347]" />
-              <select value={repeat} onChange={(e) => setRepeat(e.target.value as RepeatRule)} className="w-full text-[10px] font-bold bg-transparent">
+              <select value={repeat} onChange={(e) => setRepeat(e.target.value as RepeatRule)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
                 <option value="None">No Repeat</option>
                 <option value="Daily">Daily</option>
                 <option value="Weekdays">Mon–Fri</option>
                 <option value="Weekly">Weekly Days</option>
               </select>
-            </div>
-          </div>
-
-          {repeat === "Weekly" && (
-            <div className="flex justify-between gap-1">
-              {WEEK_DAYS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() =>
-                    setRepeatDays((prev) =>
-                      prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]
-                    )
-                  }
-                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${repeatDays.includes(d) ? "bg-[#FF6347] text-white" : "bg-white border border-gray-200 text-gray-500"
-                    }`}
-                >
-                  {d}
-                </button>
-              ))}
+              <button type="button" onClick={() => setShowReminderField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
             </div>
           )}
-
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <Tag className="w-3 h-3 text-gray-400 shrink-0" />
-            {AVAILABLE_LABELS.map((lbl) => (
-              <button
-                key={lbl}
-                type="button"
-                onClick={() =>
-                  setSelectedLabels((prev) =>
-                    prev.includes(lbl) ? prev.filter((x) => x !== lbl) : [...prev, lbl]
-                  )
-                }
-                className={`px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 cursor-pointer ${selectedLabels.includes(lbl) ? "bg-[#FF6347] text-white" : "bg-white border border-gray-200 text-gray-600"
-                  }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="px-2 py-1 rounded-lg border border-gray-200 bg-white text-[10px] font-bold max-w-[130px]">
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            <div className="flex gap-1.5">
-              <button type="button" onClick={() => { setShowTaskComposer(false); setEditingTaskId(null); }} className="px-2.5 py-1 rounded-lg bg-gray-200 text-gray-700 text-xs font-bold cursor-pointer">
-                Cancel
-              </button>
-              <button type="submit" className="px-3 py-1 rounded-lg bg-[#FF6347] text-white text-xs font-bold cursor-pointer">
-                {editingTaskId ? "Save" : "Add"}
-              </button>
+          {showLabelsField && (
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1">
+                <div className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                  {customLabels.map((lbl) => (
+                    <button
+                      key={lbl}
+                      type="button"
+                      onClick={() => setSelectedLabels((prev) => prev.includes(lbl) ? prev.filter((x) => x !== lbl) : [...prev, lbl])}
+                      className={`px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 cursor-pointer ${selectedLabels.includes(lbl) ? "bg-[#FF6347] text-white" : "bg-gray-100 text-gray-600"}`}
+                    >
+                      #{lbl}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => setShowLabelsField(false)} className="p-1 text-gray-400 hover:text-gray-700 shrink-0 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+              </div>
+              <div className="flex items-center gap-1">
+                <input
+                  type="text"
+                  value={newLabelInput}
+                  onChange={(e) => setNewLabelInput(e.target.value)}
+                  placeholder="Create custom label..."
+                  className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const clean = newLabelInput.trim().replace(/^#/, "");
+                    if (!clean) return;
+                    if (!customLabels.includes(clean)) setCustomLabels((prev) => [...prev, clean]);
+                    if (!selectedLabels.includes(clean)) setSelectedLabels((prev) => [...prev, clean]);
+                    setNewLabelInput("");
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#FF6347] text-white text-[10px] font-bold cursor-pointer"
+                >
+                  + Label
+                </button>
+              </div>
             </div>
-          </div>
+          )}
+          {showDeadlineField && (
+            <div className="flex items-center gap-1">
+              <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold" />
+              <button type="button" onClick={() => setShowDeadlineField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+            </div>
+          )}
+          {showLocationField && (
+            <div className="flex items-center gap-1">
+              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location (e.g. Chennai Office)..." className="flex-1 px-2.5 py-1 rounded-lg border border-gray-200 text-[11px]" />
+              <button type="button" onClick={() => setShowLocationField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+            </div>
+          )}
         </form>
       )}
-
       {/* Clean Task & View List */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
         {/* UPCOMING VIEW (Image 1) */}
@@ -679,7 +956,7 @@ export const TasksPanel: React.FC = () => {
               return (
                 <div key={dateKey} className="space-y-1.5 pt-1 border-b border-gray-100 pb-2">
                   <p className="text-xs font-black text-gray-800">
-                    {d.getDate()} {d.toLocaleDateString("en-US", { month: "short" })} · {label}
+                    {d.getDate()} {d.toLocaleDateString("en-US", { month: "short" })} Â· {label}
                   </p>
                   {dayTasks.map((t) => (
                     <div key={t.id} className="flex items-center justify-between text-xs py-1">
@@ -770,7 +1047,7 @@ export const TasksPanel: React.FC = () => {
         {activeView === "reporting" && (
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-              <h3 className="text-sm font-black text-gray-900">Reporting · {reportingTab}</h3>
+              <h3 className="text-sm font-black text-gray-900">Reporting Â· {reportingTab}</h3>
               <button
                 type="button"
                 onClick={() => setActiveView("all")}
@@ -801,7 +1078,7 @@ export const TasksPanel: React.FC = () => {
                 <div key={t.id} className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
                   <p className="font-bold text-gray-900">{t.title}</p>
                   <p className="text-[10px] text-gray-500">
-                    {t.dueDate} · {t.priority} {t.assignee ? `· @${t.assignee}` : ""}
+                    {t.dueDate} Â· {t.priority} {t.assignee ? `Â· @${t.assignee}` : ""}
                   </p>
                 </div>
               ))}
