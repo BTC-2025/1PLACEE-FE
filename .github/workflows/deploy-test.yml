@@ -15,6 +15,6 @@ jobs:
     steps:
       - name: Trigger Coolify deploy
         run: |
-          curl --fail --silent --show-error \
+          curl -X POST --fail --silent --show-error \
             --header "Authorization: Bearer ${{ secrets.COOLIFY_TEST_1PLACEE_TOKEN }}" \
             "${{ secrets.COOLIFY_TEST_1PLACEE_URL }}"
