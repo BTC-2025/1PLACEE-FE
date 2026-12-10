@@ -8,6 +8,9 @@ export interface TaskProject {
   id: string;
   name: string;
   color: string;
+  description?: string;
+  workspace?: string;
+  parentId?: string;
 }
 
 export interface TaskItem {
@@ -23,6 +26,7 @@ export interface TaskItem {
   repeatDays?: string[]; // ["Mon", "Wed", "Fri"]
   labels: string[];
   projectId: string;
+  sectionId?: string;
   assignee?: string;
   imageUrl?: string;
 }
@@ -30,7 +34,7 @@ export interface TaskItem {
 interface TasksStore {
   projects: TaskProject[];
   tasks: TaskItem[];
-  addProject: (name: string, color?: string) => void;
+  addProject: (name: string, color?: string, workspace?: string, parentId?: string, description?: string) => void;
   addTask: (task: Omit<TaskItem, "id">) => void;
   updateTask: (id: string, patch: Partial<Omit<TaskItem, "id">>) => void;
   toggleTask: (id: string) => void;
@@ -43,11 +47,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 export const useTasksStore = create<TasksStore>()(
   persist(
     (set) => ({
-      projects: [
-        { id: "personal", name: "Personal", color: "#FF6347" },
-        { id: "store-ops", name: "Team: Store Ops", color: "#004aad" },
-        { id: "launch-q4", name: "Team: Launch Q4", color: "#7c3aed" },
-      ],
+      projects: [],
       tasks: [
         {
           id: "tsk-1",
@@ -80,11 +80,11 @@ export const useTasksStore = create<TasksStore>()(
         },
       ],
 
-      addProject: (name, color = "#FF6347") =>
+      addProject: (name, color = "#FF6347", workspace, parentId, description) =>
         set((state) => ({
           projects: [
             ...state.projects,
-            { id: `proj-${Date.now()}`, name: name.trim(), color },
+            { id: `proj-${Date.now()}`, name: name.trim(), color, workspace, parentId, description: description?.trim() || undefined },
           ],
         })),
 
@@ -117,7 +117,7 @@ export const useTasksStore = create<TasksStore>()(
           tasks: state.tasks.filter((t) => t.id !== id),
         })),
     }),
-    { name: "1placee-tasks-storage-v1" }
+    { name: "1placee-tasks-storage-v2" }
   )
 );
 
