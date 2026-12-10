@@ -633,7 +633,7 @@ export const AmazonNavbar: React.FC = () => {
                   <User className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex flex-col text-left leading-tight  sm:flex">
-                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px]">Vinoth M</span>
+                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px]">Vinothkumar</span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-white transition-all duration-200" />
               </button>
