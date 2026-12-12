@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import { AppPinLockOverlay } from "./AppPinLockOverlay";
 import {
   X,
   User,
@@ -216,6 +217,7 @@ export const ContactsPanel: React.FC = () => {
       aria-label="Connections & Contacts Panel"
       className="fixed right-[60px] sm:right-[62px] top-[64px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-[#d0e5fb] shadow-[-6px_0_20px_rgba(0,0,0,0.06)] z-[60] flex flex-col select-none overflow-y-auto no-scrollbar animate-in slide-in-from-right duration-200"
     >
+      <AppPinLockOverlay appId="users" appName="Contacts" />
       {/* Top Header Row: Contact Icon + Contacts Title + Add Contact Button + Close Button */}
       <div className="h-[48px] px-4 flex items-center justify-between border-b border-[#e6edf6] bg-white shrink-0">
         <div className="flex items-center gap-2">

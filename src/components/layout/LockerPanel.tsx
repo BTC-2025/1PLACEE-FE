@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   Lock,
@@ -34,6 +34,20 @@ function notifyLockerChange() {
 export const LockerPanel: React.FC = () => {
   const { activePanel, closePanel } = useQuickSidebarStore();
   const { widgetOrder, pinnedWidgets, togglePinned } = useRailCustomizationStore();
+
+  const [isPanelUnlocked, setIsPanelUnlocked] = useState(false);
+  const [unlockPin, setUnlockPin] = useState("");
+  const [unlockError, setUnlockError] = useState("");
+  const [forgotMsg, setForgotMsg] = useState(false);
+
+  useEffect(() => {
+    if (activePanel !== "locker") {
+      setIsPanelUnlocked(false);
+      setUnlockPin("");
+      setUnlockError("");
+      setForgotMsg(false);
+    }
+  }, [activePanel]);
 
   const [masterPin, setMasterPin] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
@@ -112,7 +126,74 @@ export const LockerPanel: React.FC = () => {
   };
 
   return (
-    <aside className="fixed top-[64px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col">
+    <aside className="fixed top-[64px] right-[60px] sm:right-[62px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col overflow-hidden">
+      {!isPanelUnlocked && (
+        <div className="absolute inset-0 z-30 bg-white/60 backdrop-blur-md flex items-center justify-center p-5">
+          <div className="w-full max-w-[280px] bg-white rounded-2xl border border-gray-200 shadow-xl p-5 space-y-3 text-center">
+            <div className="w-10 h-10 rounded-full bg-[#004aad]/10 text-[#004aad] flex items-center justify-center mx-auto">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-gray-900">Locker &amp; Privacy</h3>
+              <p className="text-[11px] text-gray-500 mt-0.5">Enter PIN to unlock (Default: 1234)</p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const entered = unlockPin.trim();
+                if (entered === "1234" || (masterPin && entered === masterPin)) {
+                  setIsPanelUnlocked(true);
+                  setUnlockPin("");
+                  setUnlockError("");
+                } else {
+                  setUnlockError("Incorrect PIN. Try again.");
+                }
+              }}
+              className="space-y-2.5"
+            >
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                value={unlockPin}
+                onChange={(e) => {
+                  setUnlockPin(e.target.value.replace(/\D/g, ""));
+                  setUnlockError("");
+                }}
+                placeholder="Enter PIN (1234)"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-bold text-center tracking-widest font-mono focus:border-[#004aad] focus:outline-none"
+                autoFocus
+              />
+              {unlockError && <p className="text-[11px] font-bold text-red-600">{unlockError}</p>}
+              <button
+                type="submit"
+                className="w-full py-2 rounded-xl bg-[#004aad] hover:bg-[#003a8c] text-white text-xs font-bold cursor-pointer"
+              >
+                Unlock
+              </button>
+            </form>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  localStorage.removeItem("1placee_rail_lock_pin");
+                } catch {}
+                setMasterPin(null);
+                setForgotMsg(true);
+                setUnlockError("");
+              }}
+              className="text-[11px] font-bold text-[#004aad] hover:underline cursor-pointer"
+            >
+              Forgot PIN?
+            </button>
+            {forgotMsg && (
+              <p className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 p-2 rounded-lg">
+                PIN reset to default: <strong>1234</strong>
+              </p>
+            )}
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className="h-[48px] px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-white">
         <div className="flex items-center gap-2">
@@ -343,19 +424,6 @@ export const LockerPanel: React.FC = () => {
                     >
                       {appPin ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
                       <span>{appPin ? "Locked" : "Lock"}</span>
-                    </button>
-
-                    {/* Pin / Unpin */}
-                    <button
-                      type="button"
-                      onClick={() => togglePinned(wId)}
-                      title={isPinned ? "Unpin from rail" : "Pin to rail"}
-                      className={`p-1.5 rounded-lg cursor-pointer ${isPinned
-                        ? "bg-blue-50 text-[#004aad]"
-                        : "bg-gray-100 text-gray-400"
-                        }`}
-                    >
-                      {isPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
                     </button>
 
                     {/* Hide / Show */}

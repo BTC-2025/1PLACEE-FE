@@ -245,18 +245,6 @@ export const QuickSideRail: React.FC = () => {
   const handleWidgetClick = (
     id: "beta" | "calendar" | "calculator" | "users" | "notes" | "clock" | "tasks" | "locker" | "shortcuts" | "customize"
   ) => {
-    const customOrMaster = appPins[id];
-    const effectivePin =
-      customOrMaster === "MASTER" ? lockPin : customOrMaster || (isLocked ? lockPin : null);
-
-    if (effectivePin) {
-      setPendingWidget(id);
-      setLockMode("unlock");
-      setPinInput("");
-      setLockError("");
-      setIsLockModalOpen(true);
-      return;
-    }
     togglePanel(id);
   };
 
@@ -392,7 +380,7 @@ export const QuickSideRail: React.FC = () => {
             >
               EDIT PINS
             </span>
-            {widgetOrder.map((id) => {
+            {widgetOrder.filter((id) => !hiddenApps.includes(id)).map((id) => {
               const w = WIDGET_LOOKUP[id];
               if (!w) return null;
               const isPinned = stagedPins.includes(w.id);
@@ -509,12 +497,12 @@ export const QuickSideRail: React.FC = () => {
           title="Side Rail Locker & Privacy"
           aria-label="Side Rail Locker"
           className={`relative w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${activePanel === "locker"
-              ? "border-[#004aad] bg-blue-50 text-[#004aad]"
-              : lockPin && isLocked
-                ? "border-amber-500 bg-amber-50 text-amber-600"
-                : isDarkRail
-                  ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
-                  : "border-gray-200 hover:border-[#1559ac] text-gray-500 hover:text-[#1559ac] bg-white hover:bg-gray-50"
+            ? "border-[#004aad] bg-blue-50 text-[#004aad]"
+            : lockPin && isLocked
+              ? "border-amber-500 bg-amber-50 text-amber-600"
+              : isDarkRail
+                ? "border-slate-700 text-slate-300 bg-slate-800/80 hover:bg-slate-700"
+                : "border-gray-200 hover:border-[#1559ac] text-gray-500 hover:text-[#1559ac] bg-white hover:bg-gray-50"
             }`}
         >
           {lockPin && isLocked ? (
@@ -690,8 +678,8 @@ export const QuickSideRail: React.FC = () => {
                                   onClick={() => toggleAppLock(wId)}
                                   title={isAppLocked ? "Unlock this app" : "Lock this app"}
                                   className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer ${isAppLocked
-                                      ? "bg-amber-100 text-amber-800"
-                                      : "bg-white border border-gray-200 text-gray-500"
+                                    ? "bg-amber-100 text-amber-800"
+                                    : "bg-white border border-gray-200 text-gray-500"
                                     }`}
                                 >
                                   {isAppLocked ? (
@@ -706,8 +694,8 @@ export const QuickSideRail: React.FC = () => {
                                   onClick={() => toggleAppHidden(wId)}
                                   title={isAppHidden ? "Show on rail" : "Hide from rail"}
                                   className={`p-1.5 rounded-lg cursor-pointer ${isAppHidden
-                                      ? "bg-red-100 text-red-600"
-                                      : "bg-white border border-gray-200 text-gray-500"
+                                    ? "bg-red-100 text-red-600"
+                                    : "bg-white border border-gray-200 text-gray-500"
                                     }`}
                                 >
                                   {isAppHidden ? (
@@ -820,18 +808,6 @@ export const QuickSideRail: React.FC = () => {
             document.body
           )}
 
-        {/* Close Button */}
-        <button
-          onClick={closeSidebar}
-          title="Close Sidebar"
-          aria-label="Close Sidebar"
-          className={`w-[33.6px] h-[33.6px]rounded-full flex items-center justify-center transition-colors cursor-pointer mt-1 ${isDarkRail
-            ? "text-slate-400 hover:text-white hover:bg-slate-800"
-            : "text-gray-400 hover:text-gray-700 hover:bg-gray-100"
-            }`}
-        >
-          <X className="w-4 h-4 stroke-[2]" />
-        </button>
       </div>
     </aside>
   );

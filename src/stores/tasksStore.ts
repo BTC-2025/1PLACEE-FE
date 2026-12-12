@@ -29,6 +29,9 @@ export interface TaskItem {
   sectionId?: string;
   assignee?: string;
   imageUrl?: string;
+  subtasks?: { id: string; title: string; completed: boolean }[];
+  comments?: { id: string; text: string; createdAt: string }[];
+  collaborators?: string[];
 }
 
 interface TasksStore {

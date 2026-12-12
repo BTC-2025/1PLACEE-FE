@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AppPinLockOverlay } from "./AppPinLockOverlay";
 import {
   ChevronLeft,
   ChevronRight,
@@ -333,6 +334,7 @@ export const CalendarPanel: React.FC = () => {
       aria-label="Calendar Panel"
       className="fixed right-[60px] sm:right-[62px] top-[64px] bottom-0 w-[350px] sm:w-[360px] bg-[#f8fbff] border-l border-[#b9d9f9] shadow-[-6px_0_24px_rgba(30,58,138,0.08)] z-50 flex flex-col select-none transition-transform duration-300 ease-in-out animate-in slide-in-from-right-4 overflow-y-auto no-scrollbar"
     >
+      <AppPinLockOverlay appId="calendar" appName="Calendar" />
       {/* Top Header matching exact screenshot */}
       <div className="h-[48px] px-4 flex items-center justify-between border-b border-[#e2eaf4] bg-white shrink-0">
         <h2 className="text-[15px] font-extrabold text-[#0f172a] tracking-wider uppercase">

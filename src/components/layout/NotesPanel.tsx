@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { AppPinLockOverlay } from "./AppPinLockOverlay";
 import {
   X,
   Plus,
@@ -245,6 +246,7 @@ export const NotesPanel: React.FC = () => {
       aria-label="Notes Panel"
       className="fixed right-[60px] sm:right-[62px] top-[64px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-[#d0e5fb] shadow-[-6px_0_20px_rgba(0,0,0,0.06)] z-[60] flex flex-col select-none overflow-hidden animate-in slide-in-from-right duration-200"
     >
+      <AppPinLockOverlay appId="notes" appName="Notes" />
       {/* 1. Header Bar: Notes title with Archive toggle & Close Button */}
       <div className="h-[48px] px-5 flex items-center justify-between border-b border-gray-100/90 shrink-0 bg-white">
         <div className="flex items-center gap-2">

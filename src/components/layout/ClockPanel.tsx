@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { AppPinLockOverlay } from "./AppPinLockOverlay";
 import { X, Clock, Timer, AlarmClock, Watch, Globe, Play, Pause, RotateCcw, Plus, Trash2, Flag } from "lucide-react";
 import { useQuickSidebarStore } from "@/stores/quickSidebarStore";
 
@@ -76,6 +77,8 @@ export const ClockPanel: React.FC = () => {
 
   // 1. Timer state (multiple timers)
   const [timerTitle, setTimerTitle] = useState("");
+  const [editingTimerId, setEditingTimerId] = useState<string | null>(null);
+  const [editingTimerTitle, setEditingTimerTitle] = useState("");
   const [timerHours, setTimerHours] = useState("0");
   const [timerMinutes, setTimerMinutes] = useState("5");
   const [timerSecInput, setTimerSecInput] = useState("0");
@@ -103,12 +106,38 @@ export const ClockPanel: React.FC = () => {
   }, [timers]);
 
   // 2. Alarm state
-  const [alarms, setAlarms] = useState([
-    { id: "a1", time: "07:00", label: "Morning Standup", enabled: true },
-    { id: "a2", time: "18:30", label: "Evening Deals Check", enabled: false },
+  const [alarms, setAlarms] = useState<
+    { id: string; time: string; label: string; enabled: boolean; repeat: string; snoozeMin: number }[]
+  >([
+    { id: "a1", time: "07:00", label: "Morning Standup", enabled: true, repeat: "Weekdays", snoozeMin: 5 },
+    { id: "a2", time: "18:30", label: "Evening Deals Check", enabled: false, repeat: "Daily", snoozeMin: 10 },
   ]);
   const [newAlarmTime, setNewAlarmTime] = useState("09:00");
   const [newAlarmLabel, setNewAlarmLabel] = useState("");
+  const [newAlarmRepeat, setNewAlarmRepeat] = useState("Once");
+  const [newAlarmSnooze, setNewAlarmSnooze] = useState(5);
+  const [ringingAlarm, setRingingAlarm] = useState<{ id: string; label: string; time: string; snoozeMin: number } | null>(null);
+
+  const format12h = (hhmm: string) => {
+    const [hStr, mStr] = hhmm.split(":");
+    const h = Number(hStr) || 0;
+    const period = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${String(h12).padStart(2, "0")}:${mStr || "00"} ${period}`;
+  };
+
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const now = new Date();
+      if (now.getSeconds() !== 0) return;
+      const cur = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const match = alarms.find((a) => a.enabled && a.time === cur);
+      if (match) {
+        setRingingAlarm({ id: match.id, label: match.label, time: match.time, snoozeMin: match.snoozeMin });
+      }
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [alarms]);
 
   // 3. Stopwatch state
   const [swTitle, setSwTitle] = useState("Stopwatch");
@@ -151,6 +180,7 @@ export const ClockPanel: React.FC = () => {
       aria-label="Time & Clocks"
       className="fixed right-[60px] sm:right-[62px] top-[64px] bottom-0 w-[350px] sm:w-[360px] bg-white border-l border-[#d0e5fb] shadow-[-6px_0_20px_rgba(0,0,0,0.06)] z-[60] flex flex-col select-none overflow-hidden animate-in slide-in-from-right duration-200"
     >
+      <AppPinLockOverlay appId="clock" appName="Time & Clocks" />
       {/* Header */}
       <div className="h-[48px] px-5 flex items-center justify-between border-b border-gray-100 shrink-0">
         <div className="flex items-center gap-2">
@@ -266,7 +296,7 @@ export const ClockPanel: React.FC = () => {
                   setTimers((prev) => [
                     {
                       id: `t-${Date.now()}`,
-                      title: timerTitle.trim(),
+                      title: timerTitle.trim() || `Timer ${prev.length + 1}`,
                       initialSeconds: total,
                       remainingSeconds: total,
                       running: false,
@@ -294,9 +324,53 @@ export const ClockPanel: React.FC = () => {
                     className="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        {t.title && (
-                          <p className="text-xs font-bold text-gray-800 truncate">{t.title}</p>
+                      <div className="min-w-0 flex-1">
+                        {editingTimerId === t.id ? (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              setTimers((prev) =>
+                                prev.map((item) =>
+                                  item.id === t.id
+                                    ? { ...item, title: editingTimerTitle.trim() || item.title }
+                                    : item
+                                )
+                              );
+                              setEditingTimerId(null);
+                            }}
+                            className="flex items-center gap-1 mb-1"
+                          >
+                            <input
+                              type="text"
+                              value={editingTimerTitle}
+                              onChange={(e) => setEditingTimerTitle(e.target.value)}
+                              className="flex-1 min-w-0 px-2 py-0.5 rounded border border-blue-200 bg-white text-xs font-bold text-gray-800 focus:outline-none"
+                              autoFocus
+                            />
+                            <button
+                              type="submit"
+                              className="px-2 py-0.5 rounded bg-[#004aad] text-white text-[10px] font-bold cursor-pointer"
+                            >
+                              Save
+                            </button>
+                          </form>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-xs font-bold text-gray-800 truncate">
+                              {t.title || "Timer"}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTimerId(t.id);
+                                setEditingTimerTitle(t.title || "");
+                              }}
+                              title="Edit timer title"
+                              className="text-[10px] font-bold text-[#004aad] hover:underline cursor-pointer shrink-0"
+                            >
+                              Edit
+                            </button>
+                          </div>
                         )}
                         <p className="text-2xl font-black text-[#004aad] tracking-wider font-mono">
                           {`${hh}:${mm}:${ss}`}
@@ -358,6 +432,48 @@ export const ClockPanel: React.FC = () => {
 
         {tab === "alarm" && (
           <div className="space-y-4">
+            {ringingAlarm && (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2 animate-pulse">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black text-amber-900">
+                    Alarm Ringing: {ringingAlarm.label} ({format12h(ringingAlarm.time)})
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const [h, m] = ringingAlarm.time.split(":").map(Number);
+                      const d = new Date();
+                      d.setHours(h, m + ringingAlarm.snoozeMin, 0, 0);
+                      const nextTime = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+                      setAlarms((prev) =>
+                        prev.map((x) => (x.id === ringingAlarm.id ? { ...x, time: nextTime } : x))
+                      );
+                      setRingingAlarm(null);
+                    }}
+                    className="flex-1 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Snooze (+{ringingAlarm.snoozeMin}m)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAlarms((prev) =>
+                        prev.map((x) =>
+                          x.id === ringingAlarm.id && x.repeat === "Once" ? { ...x, enabled: false } : x
+                        )
+                      );
+                      setRingingAlarm(null);
+                    }}
+                    className="flex-1 py-1.5 rounded-lg bg-gray-800 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Dismiss / Off
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
               <div className="flex items-center gap-2">
                 <input
@@ -383,6 +499,8 @@ export const ClockPanel: React.FC = () => {
                         time: newAlarmTime,
                         label: newAlarmLabel.trim() || "Alarm",
                         enabled: true,
+                        repeat: newAlarmRepeat,
+                        snoozeMin: newAlarmSnooze,
                       },
                     ]);
                     setNewAlarmLabel("");
@@ -391,6 +509,27 @@ export const ClockPanel: React.FC = () => {
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={newAlarmRepeat}
+                  onChange={(e) => setNewAlarmRepeat(e.target.value)}
+                  className="px-2 py-1 rounded-lg border border-gray-200 text-[11px] font-semibold bg-white"
+                >
+                  <option value="Once">Repeat: Once</option>
+                  <option value="Daily">Repeat: Daily</option>
+                  <option value="Weekdays">Repeat: Mon - Fri</option>
+                  <option value="Weekends">Repeat: Sat - Sun</option>
+                </select>
+                <select
+                  value={newAlarmSnooze}
+                  onChange={(e) => setNewAlarmSnooze(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg border border-gray-200 text-[11px] font-semibold bg-white"
+                >
+                  <option value={5}>Snooze: 5 min</option>
+                  <option value={10}>Snooze: 10 min</option>
+                  <option value={15}>Snooze: 15 min</option>
+                </select>
               </div>
             </div>
 
@@ -401,8 +540,10 @@ export const ClockPanel: React.FC = () => {
                   className="p-3 rounded-xl border border-gray-200 flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-base font-black text-gray-900">{a.time}</p>
-                    <p className="text-xs text-gray-500">{a.label}</p>
+                    <p className="text-base font-black text-gray-900">{format12h(a.time)}</p>
+                    <p className="text-xs text-gray-500">
+                      {a.label} · {a.repeat} · Snooze {a.snoozeMin}m
+                    </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
