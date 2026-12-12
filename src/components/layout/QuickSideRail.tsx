@@ -494,7 +494,7 @@ export const QuickSideRail: React.FC = () => {
         {/* Side Rail App Locker Button (Opens Locker Side Panel) */}
         <button
           onClick={() => togglePanel("locker")}
-          title="Locker & Privacy"
+          title="Lockers & Privacy"
           aria-label="Side Rail Locker"
           className={`relative w-[33.6px] h-[33.6px] rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs hover:scale-105 ${activePanel === "locker"
             ? "border-[#004aad] bg-blue-50 text-[#004aad]"
