@@ -26,6 +26,8 @@ import {
   LayoutGrid,
   FolderPlus,
   SmilePlus,
+  Star,
+  GripVertical,
 } from "lucide-react";
 import { useQuickSidebarStore } from "@/stores/quickSidebarStore";
 import { useTasksStore, TaskPriority, RepeatRule } from "@/stores/tasksStore";
@@ -36,12 +38,12 @@ const WEEK_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export const TasksPanel: React.FC = () => {
   const { activePanel, closePanel, setActivePanel } = useQuickSidebarStore();
-  const { projects, tasks, addProject, addTask, updateTask, toggleTask, rescheduleTask, deleteTask } =
+  const { projects, tasks, addProject, addTask, updateTask, toggleTask, rescheduleTask, deleteTask, reorderTasks } =
     useTasksStore();
 
   const [activeProjectId, setActiveProjectId] = useState<string>("all");
   const [activeView, setActiveView] = useState<
-    "all" | "today" | "upcoming" | "filters" | "labels" | "completed" | "reporting" | "list"
+    "all" | "today" | "upcoming" | "filters" | "labels" | "completed" | "reporting" | "list" | "favorite"
   >("all");
   const [workLists, setWorkLists] = useState<string[]>([]);
   const [reportingTab, setReportingTab] = useState<string>("Completed Tasks");
@@ -53,8 +55,16 @@ export const TasksPanel: React.FC = () => {
   const [isMyPlanListOpen, setIsMyPlanListOpen] = useState(false);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [dragTaskId, setDragTaskId] = useState<string | null>(null);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [showSubtaskInput, setShowSubtaskInput] = useState(false);
+  const [editingDetailMain, setEditingDetailMain] = useState(false);
+  const [detailOptsOpen, setDetailOptsOpen] = useState(false);
+  const [editingDetailTitle, setEditingDetailTitle] = useState("");
+  const [editingSubtaskId, setEditingSubtaskId] = useState<string | null>(null);
+  const [subtaskOptsOpen, setSubtaskOptsOpen] = useState(false);
+  const [editingSubtaskText, setEditingSubtaskText] = useState("");
   const [subtaskInput, setSubtaskInput] = useState("");
   const [commentInput, setCommentInput] = useState("");
   const [showCollabInput, setShowCollabInput] = useState(false);
@@ -103,7 +113,8 @@ export const TasksPanel: React.FC = () => {
   const [upcomingAddingDate, setUpcomingAddingDate] = useState<string | null>(null);
   const [addingSectionId, setAddingSectionId] = useState<string | null>(null);
   const [showQuickListBar, setShowQuickListBar] = useState(false);
-  const [quickListEmoji, setQuickListEmoji] = useState("ðŸ“‹");
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [quickListEmoji, setQuickListEmoji] = useState("");
   const [quickListName, setQuickListName] = useState("");
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
@@ -197,6 +208,7 @@ export const TasksPanel: React.FC = () => {
       projectId,
       assignee: proj?.name.startsWith("Team:") ? assignee : undefined,
       imageUrl: imagePreview,
+      favorite: isFavorite,
     };
     if (editingTaskId) {
       updateTask(editingTaskId, payload);
@@ -207,6 +219,7 @@ export const TasksPanel: React.FC = () => {
     setTitle("");
     setDescription("");
     setSelectedLabels([]);
+    setIsFavorite(false);
     setImagePreview(undefined);
     setShowTaskComposer(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -356,6 +369,7 @@ export const TasksPanel: React.FC = () => {
                     { id: "upcoming", label: "Upcoming" },
                     { id: "filters", label: "Filters" },
                     { id: "labels", label: "Labels" },
+                    { id: "favorite", label: "Favourite" },
                   ] as const
                 ).map((item) => (
                   <button
@@ -456,6 +470,9 @@ export const TasksPanel: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setShowTaskComposer((p) => !p);
+                    setShowQuickListBar(false);
+                    setEditingDetailMain(false);
+                    setEditingSubtaskId(null);
                     setShowAddSection(false);
                     setIsAddMenuOpen(false);
                   }}
@@ -501,16 +518,42 @@ export const TasksPanel: React.FC = () => {
         {/* Quick My Work List Creator Row (Full-width below All tasks | My Work | Add Task) */}
         {showQuickListBar && (
           <div className="mt-2 p-2 rounded-xl bg-gray-50 border border-gray-200 flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() =>
-                setQuickListEmoji((prev) => (prev === "*" ? "+" : "*"))
-              }
-              title="Choose icon"
-              className="p-1.5 rounded-lg border border-gray-200 bg-white text-[#FF6347] hover:bg-[#fff1ee] shrink-0 cursor-pointer"
-            >
-              <SmilePlus className="w-4 h-4" />
-            </button>
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowEmojiPicker((p) => !p)}
+                title="Choose emoji"
+                className="w-8 h-8 rounded-lg border border-gray-200 bg-white text-[#FF6347] hover:bg-[#fff1ee] flex items-center justify-center cursor-pointer text-sm"
+              >
+                {quickListEmoji && quickListEmoji !== "*" && quickListEmoji !== "+" ? (
+                  <span>{quickListEmoji}</span>
+                ) : (
+                  <SmilePlus className="w-4 h-4" />
+                )}
+              </button>
+              {showEmojiPicker && (
+                <div className="absolute left-0 top-full mt-1 p-2 bg-white rounded-xl shadow-xl border border-gray-200 grid grid-cols-6 gap-1 w-52 z-50">
+                  {[
+                    "\u{1F4CB}", "\u{1F4BC}", "\u{1F3E0}", "\u{1F6D2}", "\u{1F3AF}", "\u2B50",
+                    "\u{1F680}", "\u{1F4C5}", "\u{1F4A1}", "\u{1F525}", "\u2705", "\u{1F4CC}",
+                    "\u{1F4DD}", "\u{1F4DA}", "\u{1F4B0}", "\u{1F389}", "\u2764\uFE0F", "\u{1F3C6}",
+                    "\u{1F6E0}\uFE0F", "\u{1F4E6}", "\u{1F310}", "\u{1F514}", "\u23F0", "\u{1F465}",
+                  ].map((em) => (
+                    <button
+                      key={em}
+                      type="button"
+                      onClick={() => {
+                        setQuickListEmoji(em);
+                        setShowEmojiPicker(false);
+                      }}
+                      className="w-7 h-7 rounded-lg hover:bg-[#fff1ee] flex items-center justify-center text-sm cursor-pointer"
+                    >
+                      {em}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <input
               type="text"
               value={quickListName}
@@ -880,7 +923,7 @@ export const TasksPanel: React.FC = () => {
       {showTaskComposer && !isExtractMode && activeView !== "labels" && activeView !== "upcoming" && !addingSectionId && (
         <form onSubmit={handleSaveTask} className="m-3 p-2 rounded-2xl border border-gray-200 bg-white shadow-sm space-y-2 relative">
           {/* Single-line Image 2 Bar: [+] [Input...] [X] [Mic/Add] */}
-          <div className="flex items-center gap-1.5 relative">
+          <div className="flex items-center gap-1.5 relative" data-task-dropdown>
             <button
               type="button"
               onClick={() => setIsMoreTaskOptsOpen((p) => !p)}
@@ -901,6 +944,7 @@ export const TasksPanel: React.FC = () => {
                 <button type="button" onClick={() => { setShowLabelsField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Labels</button>
                 <button type="button" onClick={() => { setShowDeadlineField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Deadline</button>
                 <button type="button" onClick={() => { setShowLocationField((p) => !p); setIsMoreTaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Location</button>
+                  <button type="button" onClick={() => { setIsFavorite((p) => !p); setIsMoreTaskOptsOpen(false); }} className={`w-full text-left px-3 py-1.5 hover:bg-amber-50 font-bold cursor-pointer ${isFavorite ? "text-amber-600" : "text-gray-700"}`}>{isFavorite ? "★ Favourited" : "☆ Add Favourite"}</button>
               </div>
             )}
 
@@ -1789,42 +1833,138 @@ export const TasksPanel: React.FC = () => {
                     {detailTask.completed && <Check className="w-3 h-3" />}
                   </button>
                   <div className="flex-1 min-w-0 space-y-1">
-                    <p className="text-sm font-black text-gray-900">{detailTask.title}</p>
-                    <p className="text-xs text-gray-400">
-                      {detailTask.description || "= Description"}
-                    </p>
+                    {editingDetailMain ? (
+                      <>
+                      <div className="p-1.5 rounded-2xl border border-gray-200 bg-white shadow-sm flex items-center gap-1.5 relative" data-task-dropdown>
+                        <button type="button" onClick={() => setDetailOptsOpen((p) => !p)} className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center shrink-0 cursor-pointer"><Plus className="w-3.5 h-3.5" /></button>
+                        {detailOptsOpen && (
+                          <div className="absolute left-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-50 text-xs font-semibold text-gray-700">
+                            {!detailTask.description && (
+                              <button type="button" onClick={() => { setShowDescField(true); setDetailOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Description</button>
+                            )}
+                            <button type="button" onClick={() => { setShowDateField(true); setDetailOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Date &amp; Time</button>
+                            <button type="button" onClick={() => { setShowPriorityField(true); setDetailOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Priority</button>
+                            <button type="button" onClick={() => { setShowReminderField(true); setDetailOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Reminders &amp; Repeat</button>
+                            <button type="button" onClick={() => { setShowLabelsField(true); setDetailOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Labels</button>
+                            <button type="button" onClick={() => { setShowDeadlineField(true); setDetailOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Deadline</button>
+                            <button type="button" onClick={() => { setShowLocationField(true); setDetailOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Location</button>
+                          </div>
+                        )}
+                        <input type="text" value={editingDetailTitle} onChange={(e) => setEditingDetailTitle(e.target.value)} className="flex-1 min-w-0 text-xs font-semibold text-gray-900 focus:outline-none px-1" autoFocus />
+                        <button type="button" onClick={() => setEditingDetailMain(false)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 cursor-pointer"><X className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => { if (editingDetailTitle.trim()) updateTask(detailTask.id, { title: editingDetailTitle.trim() }); setEditingDetailMain(false); }} className="px-2.5 py-1.5 rounded-lg bg-[#FF6347] text-white text-xs font-bold shrink-0 cursor-pointer">Save</button>
+                      </div>
+                      {showDescField && (
+                        <div className="flex items-center gap-1 mt-1.5">
+                          <input type="text" value={detailTask.description || ""} onChange={(e) => updateTask(detailTask.id, { description: e.target.value })} placeholder="Description..." className="flex-1 px-2.5 py-1 rounded-lg border border-gray-200 text-[11px]" />
+                          <button type="button" onClick={() => setShowDescField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                        </div>
+                      )}
+                      {showDateField && (
+                        <div className="flex items-center gap-1 mt-1.5">
+                          <input type="date" value={detailTask.dueDate} onChange={(e) => updateTask(detailTask.id, { dueDate: e.target.value })} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold" />
+                          <input type="time" value={detailTask.dueTime || ""} onChange={(e) => updateTask(detailTask.id, { dueTime: e.target.value })} className="w-24 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold" />
+                          <button type="button" onClick={() => setShowDateField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                        </div>
+                      )}
+                      {showPriorityField && (
+                        <div className="flex items-center gap-1 mt-1.5">
+                          <select value={detailTask.priority} onChange={(e) => updateTask(detailTask.id, { priority: e.target.value as TaskPriority })} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
+                            <option value="P1">P1 High</option>
+                            <option value="P2">P2 Medium</option>
+                            <option value="P3">P3 Low</option>
+                          </select>
+                          <button type="button" onClick={() => setShowPriorityField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                        </div>
+                      )}
+                      {showReminderField && (
+                        <div className="flex items-center gap-1 mt-1.5">
+                          <select value={detailTask.reminder || "At time"} onChange={(e) => updateTask(detailTask.id, { reminder: e.target.value })} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
+                            <option value="At time">At time</option>
+                            <option value="10 mins before">10m before</option>
+                            <option value="30 mins before">30m before</option>
+                            <option value="1 hour before">1h before</option>
+                          </select>
+                          <select value={detailTask.repeat} onChange={(e) => updateTask(detailTask.id, { repeat: e.target.value as RepeatRule })} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
+                            <option value="None">No Repeat</option>
+                            <option value="Daily">Daily</option>
+                            <option value="Weekdays">Mon-Fri</option>
+                            <option value="Weekly">Weekly Days</option>
+                          </select>
+                          <button type="button" onClick={() => setShowReminderField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                        </div>
+                      )}
+                      {showLabelsField && (
+                        <div className="flex items-center gap-1 mt-1.5 flex-wrap">
+                          {customLabels.map((lbl) => (
+                            <button key={lbl} type="button" onClick={() => updateTask(detailTask.id, { labels: detailTask.labels.includes(lbl) ? detailTask.labels.filter((x) => x !== lbl) : [...detailTask.labels, lbl] })} className={`px-2 py-0.5 rounded-full text-[9px] font-bold cursor-pointer ${detailTask.labels.includes(lbl) ? "bg-[#FF6347] text-white" : "bg-gray-100 text-gray-600"}`}>#{lbl}</button>
+                          ))}
+                          <button type="button" onClick={() => setShowLabelsField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                        </div>
+                      )}
+                    
+                      </>
+                    ) : (
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-black text-gray-900">{detailTask.title}</p>
+                          <p className="text-xs text-gray-400">{detailTask.description || "= Description"}</p>
+                        </div>
+                        <button type="button" onClick={() => { setEditingDetailTitle(detailTask.title); setEditingDetailMain(true); setEditingSubtaskId(null); setShowSubtaskInput(false); }} title="Edit task" className="p-1 text-gray-400 hover:text-[#FF6347] cursor-pointer shrink-0"><Pencil className="w-3.5 h-3.5" /></button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Sub-tasks */}
                 <div className="space-y-1.5 pt-1">
-                  {subtasks.map((st) => (
-                    <div key={st.id} className="flex items-center gap-2 pl-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateTask(detailTask.id, {
-                            subtasks: subtasks.map((x) =>
-                              x.id === st.id ? { ...x, completed: !x.completed } : x
-                            ),
-                          })
-                        }
-                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center cursor-pointer ${
-                          st.completed ? "bg-emerald-500 border-emerald-500 text-white" : "border-gray-300"
-                        }`}
-                      >
-                        {st.completed && <Check className="w-2.5 h-2.5" />}
-                      </button>
-                      <span className={`text-xs ${st.completed ? "line-through text-gray-400" : "text-gray-700"}`}>
-                        {st.title}
-                      </span>
+                  {subtasks.length > 0 && (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700 pb-1 border-b border-gray-100">
+                      <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+                      <span>Sub-tasks</span>
+                      <span className="text-gray-400 font-semibold">{subtasks.filter((x) => x.completed).length}/{subtasks.length}</span>
                     </div>
+                  )}
+                  {subtasks.map((st) => (
+                    editingSubtaskId === st.id ? (
+                      <div key={st.id} className="p-1.5 rounded-2xl border border-gray-200 bg-white shadow-sm flex items-center gap-1.5">
+                        <button type="button" onClick={() => setIsMoreTaskOptsOpen((p) => !p)} className="w-7 h-7 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center shrink-0 cursor-pointer"><Plus className="w-3.5 h-3.5" /></button>
+                        <input type="text" value={editingSubtaskText} onChange={(e) => setEditingSubtaskText(e.target.value)} className="flex-1 min-w-0 text-xs font-semibold text-gray-900 focus:outline-none px-1" autoFocus />
+                        <button type="button" onClick={() => setEditingSubtaskId(null)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 cursor-pointer"><X className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => { if (editingSubtaskText.trim()) updateTask(detailTask.id, { subtasks: subtasks.map((x) => x.id === st.id ? { ...x, title: editingSubtaskText.trim() } : x) }); setEditingSubtaskId(null); }} className="px-2.5 py-1.5 rounded-lg bg-[#FF6347] text-white text-xs font-bold shrink-0 cursor-pointer">Save</button>
+                      </div>
+                    ) : (
+                      <div key={st.id} className="flex items-center justify-between gap-2 pl-2 py-0.5 border-b border-gray-50">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => updateTask(detailTask.id, { subtasks: subtasks.map((x) => x.id === st.id ? { ...x, completed: !x.completed } : x) })}
+                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${st.completed ? "bg-emerald-500 border-emerald-500 text-white" : "border-gray-300"}`}
+                          >
+                            {st.completed && <Check className="w-2.5 h-2.5" />}
+                          </button>
+                          <span className={`text-xs truncate ${st.completed ? "line-through text-gray-400" : "text-gray-700"}`}>{st.title}</span>
+                        </div>
+                        <button type="button" onClick={() => { setEditingSubtaskText(st.title); setEditingSubtaskId(st.id); setEditingDetailMain(false); setShowSubtaskInput(false); }} title="Edit sub-task" className="p-1 text-gray-400 hover:text-[#FF6347] cursor-pointer shrink-0"><Pencil className="w-3 h-3" /></button>
+                      </div>
+                    )
                   ))}
                   {showSubtaskInput ? (
-                    <div className="p-1.5 rounded-2xl border border-gray-200 bg-white shadow-sm flex items-center gap-1.5">
+                    <div className="p-1.5 rounded-2xl border border-gray-200 bg-white shadow-sm flex items-center gap-1.5 relative" data-task-dropdown>
+                      {subtaskOptsOpen && (
+                          <div className="absolute left-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-50 text-xs font-semibold text-gray-700">
+                            <button type="button" onClick={() => { setShowDescField(true); setSubtaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Description</button>
+                            <button type="button" onClick={() => { setShowDateField(true); setSubtaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Date &amp; Time</button>
+                            <button type="button" onClick={() => { setShowPriorityField(true); setSubtaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Priority</button>
+                            <button type="button" onClick={() => { setShowReminderField(true); setSubtaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Reminders &amp; Repeat</button>
+                            <button type="button" onClick={() => { setShowLabelsField(true); setSubtaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Labels</button>
+                            <button type="button" onClick={() => { setShowDeadlineField(true); setSubtaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Deadline</button>
+                            <button type="button" onClick={() => { setShowLocationField(true); setSubtaskOptsOpen(false); }} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Location</button>
+                          </div>
+                        )}
                       <button
                         type="button"
-                        onClick={() => setIsMoreTaskOptsOpen((p) => !p)}
+                        onClick={() => setSubtaskOptsOpen((p) => !p)}
                         title="Sub-task options"
                         className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center shrink-0 cursor-pointer"
                       >
@@ -1877,7 +2017,7 @@ export const TasksPanel: React.FC = () => {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setShowSubtaskInput(true)}
+                      onClick={() => { setShowSubtaskInput(true); setEditingDetailMain(false); setEditingSubtaskId(null); }}
                       className="text-xs font-bold text-gray-600 hover:text-[#FF6347] flex items-center gap-1 pl-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -1886,6 +2026,59 @@ export const TasksPanel: React.FC = () => {
                   )}
                 </div>
 
+                
+                    {(showSubtaskInput || editingSubtaskId) && (
+                      <>
+                        {showDescField && (
+                          <div className="flex items-center gap-1 mt-1.5">
+                            <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Sub-task description..." className="flex-1 px-2.5 py-1 rounded-lg border border-gray-200 text-[11px]" />
+                            <button type="button" onClick={() => setShowDescField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                          </div>
+                        )}
+                        {showDateField && (
+                          <div className="flex items-center gap-1 mt-1.5">
+                            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold" />
+                            <input type="time" value={dueTime} onChange={(e) => setDueTime(e.target.value)} className="w-24 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold" />
+                            <button type="button" onClick={() => setShowDateField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                          </div>
+                        )}
+                        {showPriorityField && (
+                          <div className="flex items-center gap-1 mt-1.5">
+                            <select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
+                              <option value="P1">P1 High</option>
+                              <option value="P2">P2 Medium</option>
+                              <option value="P3">P3 Low</option>
+                            </select>
+                            <button type="button" onClick={() => setShowPriorityField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                          </div>
+                        )}
+                        {showReminderField && (
+                          <div className="flex items-center gap-1 mt-1.5">
+                            <select value={reminder} onChange={(e) => setReminder(e.target.value)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
+                              <option value="At time">At time</option>
+                              <option value="10 mins before">10m before</option>
+                              <option value="30 mins before">30m before</option>
+                              <option value="1 hour before">1h before</option>
+                            </select>
+                            <select value={repeat} onChange={(e) => setRepeat(e.target.value as RepeatRule)} className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-[10px] font-bold">
+                              <option value="None">No Repeat</option>
+                              <option value="Daily">Daily</option>
+                              <option value="Weekdays">Mon-Fri</option>
+                              <option value="Weekly">Weekly Days</option>
+                            </select>
+                            <button type="button" onClick={() => setShowReminderField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                          </div>
+                        )}
+                        {showLabelsField && (
+                          <div className="flex items-center gap-1 mt-1.5 flex-wrap">
+                            {customLabels.map((lbl) => (
+                              <button key={lbl} type="button" onClick={() => setSelectedLabels((prev) => prev.includes(lbl) ? prev.filter((x) => x !== lbl) : [...prev, lbl])} className={`px-2 py-0.5 rounded-full text-[9px] font-bold cursor-pointer ${selectedLabels.includes(lbl) ? "bg-[#FF6347] text-white" : "bg-gray-100 text-gray-600"}`}>#{lbl}</button>
+                            ))}
+                            <button type="button" onClick={() => setShowLabelsField(false)} className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                          </div>
+                        )}
+                      </>
+                    )}
                 {/* Comments */}
                 <div className="border-t border-gray-100 pt-2.5 space-y-2">
                   {comments.map((cm) => (
@@ -2186,13 +2379,27 @@ export const TasksPanel: React.FC = () => {
                 .map((t) => (
                   <div
                     key={t.id}
+                    draggable
+                    onDragStart={() => setDragTaskId(t.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragTaskId && dragTaskId !== t.id) reorderTasks(dragTaskId, t.id);
+                      setDragTaskId(null);
+                    }}
                     onClick={() => setSelectedTaskId(t.id)}
                     className={`p-3 rounded-xl border transition space-y-1.5 cursor-pointer ${t.completed
                       ? "bg-gray-50 border-gray-100 opacity-65"
                       : "bg-white border-gray-200 hover:border-[#FF6347]/50"
                       }`}
                   >
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-start gap-2">
+                      <span
+                        onClick={(e) => e.stopPropagation()}
+                        title="Drag to reorder"
+                        className="mt-0.5 text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing shrink-0"
+                      >
+                        <GripVertical className="w-3.5 h-3.5" />
+                      </span>
                       <button
                         type="button"
                         onClick={(e) => {
@@ -2210,6 +2417,12 @@ export const TasksPanel: React.FC = () => {
                         </p>
                         {t.description && <p className="text-[11px] text-gray-500 mt-0.5">{t.description}</p>}
                         <div className="flex flex-wrap items-center gap-1 mt-1.5 text-[10px] font-bold">
+                          {(t.subtasks?.length || 0) > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">{t.subtasks!.filter((st) => st.completed).length}/{t.subtasks!.length}</span>
+                          )}
+                          {(t.comments?.length || 0) > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">{t.comments!.length} msg</span>
+                          )}
                           <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 flex items-center gap-0.5">
                             <Flag className="w-2.5 h-2.5" /> {t.priority}
                           </span>
@@ -2225,31 +2438,24 @@ export const TasksPanel: React.FC = () => {
                           </button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() => {
-                            setEditingTaskId(t.id);
-                            setTitle(t.title);
-                            setDescription(t.description || "");
-                            setPriority(t.priority);
-                            setDueDate(t.dueDate);
-                            setDueTime(t.dueTime || "10:00");
-                            setReminder(t.reminder || "10 mins before");
-                            setRepeat(t.repeat);
-                            if (t.repeatDays) setRepeatDays(t.repeatDays);
-                            setSelectedLabels(t.labels || []);
-                            setProjectId(t.projectId);
-                            setImagePreview(t.imageUrl);
-                            setShowTaskComposer(true);
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            updateTask(t.id, { favorite: !t.favorite });
                           }}
-                          className="text-gray-300 hover:text-[#FF6347] cursor-pointer"
+                          title={t.favorite ? "Remove Favourite" : "Add Favourite"}
+                          className={`cursor-pointer ${t.favorite ? "text-amber-500" : "text-gray-300 hover:text-amber-400"}`}
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Star className={`w-3.5 h-3.5 ${t.favorite ? "fill-amber-400" : ""}`} />
                         </button>
                         <button
                           type="button"
-                          onClick={() => deleteTask(t.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteTask(t.id);
+                          }}
                           className="text-gray-300 hover:text-red-500 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

@@ -32,6 +32,7 @@ export interface TaskItem {
   subtasks?: { id: string; title: string; completed: boolean }[];
   comments?: { id: string; text: string; createdAt: string }[];
   collaborators?: string[];
+  favorite?: boolean;
 }
 
 interface TasksStore {
@@ -43,6 +44,7 @@ interface TasksStore {
   toggleTask: (id: string) => void;
   rescheduleTask: (id: string, dueDate: string, dueTime?: string) => void;
   deleteTask: (id: string) => void;
+  reorderTasks: (fromId: string, toId: string) => void;
 }
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -119,6 +121,17 @@ export const useTasksStore = create<TasksStore>()(
         set((state) => ({
           tasks: state.tasks.filter((t) => t.id !== id),
         })),
+
+      reorderTasks: (fromId, toId) =>
+        set((state) => {
+          const fromIdx = state.tasks.findIndex((t) => t.id === fromId);
+          const toIdx = state.tasks.findIndex((t) => t.id === toId);
+          if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return state;
+          const next = [...state.tasks];
+          const [moved] = next.splice(fromIdx, 1);
+          next.splice(toIdx, 0, moved);
+          return { tasks: next };
+        }),
     }),
     { name: "1placee-tasks-storage-v2" }
   )

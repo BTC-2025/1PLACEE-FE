@@ -145,6 +145,12 @@ export const AmazonNavbar: React.FC = () => {
       }
 
       if (
+        (event.target as HTMLElement | null)?.closest?.("[data-virtual-keyboard='true']")
+      ) {
+        return;
+      }
+
+      if (
         searchContainerRef.current &&
         !searchContainerRef.current.contains(event.target as Node)
       ) {
