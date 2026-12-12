@@ -33,6 +33,8 @@ export const VirtualKeyboardModal: React.FC = () => {
   const [activeDrawer, setActiveDrawer] = useState<UtilityDrawer>("none");
   const [numpadMode, setNumpadMode] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const dragStartRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const [clipboardHistory, setClipboardHistory] = useState<string[]>([
     "1PLACEE Business",
     "vinothkumar@1placee.com",
@@ -180,14 +182,37 @@ export const VirtualKeyboardModal: React.FC = () => {
     target.setSelectionRange(pos, pos);
   };
 
+  const handleHeaderMouseDown = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    dragStartRef.current = { x: e.clientX, y: e.clientY, ox: dragOffset.x, oy: dragOffset.y };
+    const onMove = (ev: MouseEvent) => {
+      if (!dragStartRef.current) return;
+      setDragOffset({
+        x: dragStartRef.current.ox + (ev.clientX - dragStartRef.current.x),
+        y: dragStartRef.current.oy + (ev.clientY - dragStartRef.current.y),
+      });
+    };
+    const onUp = () => {
+      dragStartRef.current = null;
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
   return (
     <div
       data-virtual-keyboard="true"
       onMouseDown={(e) => e.preventDefault()}
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] w-[96vw] max-w-[920px] bg-[#f1f5f9] rounded-[20px] border border-slate-200/90 shadow-2xl p-3.5 space-y-2.5"
+      style={{ transform: `translate(calc(-50% + ${dragOffset.x}px), ${dragOffset.y}px)` }}
+      className="fixed bottom-4 left-1/2 z-[90] w-[96vw] max-w-[920px] bg-[#f1f5f9] rounded-[20px] border border-slate-200/90 shadow-2xl p-3.5 space-y-2.5"
     >
-      {/* Top Header Bar (No OS Toggle) */}
-      <div className="flex items-center justify-between gap-3 px-1">
+      {/* Top Header Bar (No OS Toggle, Draggable, True-Centered Utility Dock) */}
+      <div
+        onMouseDown={handleHeaderMouseDown}
+        className="relative flex items-center justify-between gap-3 px-1 cursor-grab active:cursor-grabbing"
+      >
         {/* Left: Blue keyboard icon badge + bold title */}
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-sm">
@@ -201,8 +226,8 @@ export const VirtualKeyboardModal: React.FC = () => {
           )}
         </div>
 
-        {/* Center Utility Dock */}
-        <div className="flex items-center gap-1 bg-white px-2 py-1 rounded-full border border-slate-200 shadow-xs">
+        {/* Center Utility Dock (dead-center across full keyboard width) */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 bg-white px-2 py-1 rounded-full border border-slate-200 shadow-xs">
           {[
             { id: "emoji" as const, icon: "\u{1F600}", title: "Emoji Picker" },
             { id: "symbols" as const, icon: "\u03A9", title: "Symbol & Currency" },
@@ -214,11 +239,10 @@ export const VirtualKeyboardModal: React.FC = () => {
               type="button"
               onClick={() => setActiveDrawer((prev) => (prev === u.id ? "none" : u.id))}
               title={u.title}
-              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold cursor-pointer transition ${
-                activeDrawer === u.id
-                  ? "bg-[#2563EB] text-white"
-                  : "hover:bg-slate-100 text-slate-700"
-              }`}
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold cursor-pointer transition ${activeDrawer === u.id
+                ? "bg-[#2563EB] text-white"
+                : "hover:bg-slate-100 text-slate-700"
+                }`}
             >
               {u.icon}
             </button>
@@ -235,11 +259,10 @@ export const VirtualKeyboardModal: React.FC = () => {
             type="button"
             onClick={() => setActiveDrawer((prev) => (prev === "settings" ? "none" : "settings"))}
             title="Settings"
-            className={`w-7 h-7 rounded-full flex items-center justify-center cursor-pointer transition ${
-              activeDrawer === "settings"
-                ? "bg-[#2563EB] text-white"
-                : "hover:bg-slate-100 text-slate-600"
-            }`}
+            className={`w-7 h-7 rounded-full flex items-center justify-center cursor-pointer transition ${activeDrawer === "settings"
+              ? "bg-[#2563EB] text-white"
+              : "hover:bg-slate-100 text-slate-600"
+              }`}
           >
             <Settings className="w-3.5 h-3.5" />
           </button>
@@ -334,9 +357,8 @@ export const VirtualKeyboardModal: React.FC = () => {
         <button
           type="button"
           onClick={handleEscClick}
-          className={`${keyBase} h-10 text-[10px] font-bold ${
-            fnLock ? "ring-2 ring-[#2563EB] text-[#2563EB]" : ""
-          }`}
+          className={`${keyBase} h-10 text-[10px] font-bold ${fnLock ? "ring-2 ring-[#2563EB] text-[#2563EB]" : ""
+            }`}
         >
           <span>Esc</span>
           <span className="text-[8px] text-slate-400">FnLock</span>
