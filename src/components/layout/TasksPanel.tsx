@@ -348,7 +348,7 @@ export const TasksPanel: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAllTasksMenuOpen((p) => !p)}
-              className="px-2 py-1.5 rounded-lg bg-[#fff1ee] text-[#FF6347] text-[11px] font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer"
+              className="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer"
             >
               <span>
                 {activeView === "all"
@@ -2423,10 +2423,10 @@ export const TasksPanel: React.FC = () => {
                           {(t.comments?.length || 0) > 0 && (
                             <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">{t.comments!.length} msg</span>
                           )}
-                          <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 flex items-center gap-0.5">
+                          <span className={`px-1.5 py-0.5 rounded flex items-center gap-0.5 ${t.priority === "P1" ? "bg-red-50 text-red-600" : t.priority === "P2" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
                             <Flag className="w-2.5 h-2.5" /> {t.priority}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-[#fff1ee] text-[#FF6347] flex items-center gap-0.5">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 flex items-center gap-0.5">
                             <Calendar className="w-2.5 h-2.5" /> {t.dueDate} {t.dueTime || ""}
                           </span>
                           <button
