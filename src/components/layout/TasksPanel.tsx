@@ -253,7 +253,13 @@ export const TasksPanel: React.FC = () => {
   const filteredTasks = tasks
     .filter((t) => (activeProjectId === "all" ? true : t.projectId === activeProjectId))
     .filter((t) => (activeView === "today" ? t.dueDate === todayStr : true))
-    .filter((t) => (activeView === "completed" ? t.completed : true));
+    .filter((t) =>
+      activeView === "completed"
+        ? t.completed
+        : activeView === "favorite"
+        ? !!t.favorite
+        : true
+    );
 
   const tomorrowDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 

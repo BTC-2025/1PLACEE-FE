@@ -121,7 +121,7 @@ export default function WishlistPage() {
                   >
                     <img
                       src={product.image}
-                      alt={product.name}
+                      alt={product.name || product.title}
                       className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
                     />
                   </Link>
@@ -153,7 +153,7 @@ export default function WishlistPage() {
                         <span className="text-lg font-black text-gray-900">
                           ₹{product.price.toLocaleString("en-IN")}
                         </span>
-                        {product.originalPrice && (
+                        {product.originalPrice != null && product.originalPrice > product.price && (
                           <span className="text-xs text-gray-400 line-through">
                             ₹{product.originalPrice.toLocaleString("en-IN")}
                           </span>
@@ -168,7 +168,7 @@ export default function WishlistPage() {
                       {/* Move to Cart Action Button */}
                       <button
                         onClick={() => handleMoveToCart(product)}
-                        disabled={isAdded}
+                        disabled={isAdded || !product.inStock}
                         className={`w-full py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${
                           isAdded
                             ? "bg-emerald-600 text-white"
@@ -183,7 +183,7 @@ export default function WishlistPage() {
                         ) : (
                           <>
                             <ShoppingCart className="w-4 h-4" />
-                            <span>Move to Cart</span>
+                            <span>{product.inStock ? "Move to Cart" : "Out of stock"}</span>
                           </>
                         )}
                       </button>

@@ -40,19 +40,20 @@ export const useCartStore = create<CartStore>()(
       isCartOpen: false,
 
       addToCart: (product: Product, quantity = 1) => {
+        if (product.stock === 0) return;
         set((state) => {
           const existing = state.items.find((item) => item.product.id === product.id);
           if (existing) {
             return {
               items: state.items.map((item) =>
                 item.product.id === product.id
-                  ? { ...item, quantity: item.quantity + quantity }
+                  ? { ...item, product: product.stock === undefined ? item.product : product, quantity: Math.min(item.quantity + quantity, product.stock ?? item.product.stock ?? Infinity) }
                   : item
               ),
             };
           }
           return {
-            items: [...state.items, { product, quantity }],
+            items: [...state.items, { product, quantity: Math.min(quantity, product.stock ?? Infinity) }],
           };
         });
       },
@@ -70,7 +71,7 @@ export const useCartStore = create<CartStore>()(
         }
         set((state) => ({
           items: state.items.map((item) =>
-            item.product.id === productId ? { ...item, quantity } : item
+            item.product.id === productId ? { ...item, quantity: Math.min(quantity, item.product.stock ?? Infinity) } : item
           ),
         }));
       },

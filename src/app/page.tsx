@@ -1,5 +1,7 @@
 "use client";
 
+import { SellerCatalog } from "@/components/SellerCatalog";
+
 import React from "react";
 import dynamic from "next/dynamic";
 import { HeroBannerWithRoundCategories } from "@/components/cards/HeroBannerWithRoundCategories";
@@ -84,6 +86,7 @@ export default function Home() {
 
       {/* 2. Main Page Grid Sections wrapped in standard responsive container */}
       <div className="w-full px-2 sm:px-3.5 max-w-[1500px] mx-auto space-y-4 mt-2">
+          <SellerCatalog />
         {/* Modern 3-Column Deals Grid */}
         <ModernDealsGridSection />
 

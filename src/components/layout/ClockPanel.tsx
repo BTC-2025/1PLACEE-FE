@@ -115,6 +115,8 @@ export const ClockPanel: React.FC = () => {
   const [newAlarmTime, setNewAlarmTime] = useState("09:00");
   const [newAlarmLabel, setNewAlarmLabel] = useState("");
   const [newAlarmRepeat, setNewAlarmRepeat] = useState("Once");
+  const [newAlarmDays, setNewAlarmDays] = useState<string[]>([]);
+  const [editingAlarmId, setEditingAlarmId] = useState<string | null>(null);
   const [newAlarmSnooze, setNewAlarmSnooze] = useState(5);
   const [ringingAlarm, setRingingAlarm] = useState<{ id: string; label: string; time: string; snoozeMin: number } | null>(null);
 
@@ -499,7 +501,7 @@ export const ClockPanel: React.FC = () => {
                         time: newAlarmTime,
                         label: newAlarmLabel.trim() || "Alarm",
                         enabled: true,
-                        repeat: newAlarmRepeat,
+                        repeat: newAlarmRepeat === "Custom" && newAlarmDays.length > 0 ? newAlarmDays.join(", ") : newAlarmRepeat,
                         snoozeMin: newAlarmSnooze,
                       },
                     ]);
@@ -520,6 +522,7 @@ export const ClockPanel: React.FC = () => {
                   <option value="Daily">Repeat: Daily</option>
                   <option value="Weekdays">Repeat: Mon - Fri</option>
                   <option value="Weekends">Repeat: Sat - Sun</option>
+                  <option value="Custom">Repeat: Custom Days</option>
                 </select>
                 <select
                   value={newAlarmSnooze}
@@ -531,13 +534,42 @@ export const ClockPanel: React.FC = () => {
                   <option value={15}>Snooze: 15 min</option>
                 </select>
               </div>
+              {newAlarmRepeat === "Custom" && (
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => {
+                    const checked = newAlarmDays.includes(day);
+                    return (
+                      <label
+                        key={day}
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer flex items-center gap-1 border ${
+                          checked
+                            ? "bg-[#004aad] text-white border-[#004aad]"
+                            : "bg-white text-gray-600 border-gray-200"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setNewAlarmDays((prev) =>
+                              prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+                            )
+                          }
+                          className="hidden"
+                        />
+                        <span>{day}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
               {alarms.map((a) => (
                 <div
                   key={a.id}
-                  className="p-3 rounded-xl border border-gray-200 flex items-center justify-between"
+                  className="p-3 rounded-xl border border-gray-200 flex flex-wrap items-center justify-between"
                 >
                   <div>
                     <p className="text-base font-black text-gray-900">{format12h(a.time)}</p>
@@ -546,6 +578,13 @@ export const ClockPanel: React.FC = () => {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingAlarmId((prev) => (prev === a.id ? null : a.id))}
+                      className="text-[11px] font-bold text-[#004aad] hover:underline cursor-pointer"
+                    >
+                      {editingAlarmId === a.id ? "Done" : "Edit"}
+                    </button>
                     <button
                       type="button"
                       onClick={() =>
@@ -567,6 +606,26 @@ export const ClockPanel: React.FC = () => {
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
+                  {editingAlarmId === a.id && (
+                    <div className="w-full pt-2 mt-2 border-t border-gray-100 flex items-center gap-2">
+                      <input
+                        type="time"
+                        value={a.time}
+                        onChange={(e) =>
+                          setAlarms((prev) => prev.map((x) => (x.id === a.id ? { ...x, time: e.target.value } : x)))
+                        }
+                        className="px-2 py-1 rounded-lg border border-gray-200 text-xs font-bold"
+                      />
+                      <input
+                        type="text"
+                        value={a.label}
+                        onChange={(e) =>
+                          setAlarms((prev) => prev.map((x) => (x.id === a.id ? { ...x, label: e.target.value } : x)))
+                        }
+                        className="flex-1 px-2 py-1 rounded-lg border border-gray-200 text-xs"
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

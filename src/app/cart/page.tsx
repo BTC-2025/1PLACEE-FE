@@ -276,7 +276,7 @@ export default function CartPage() {
                 {items.map((item) => {
                   const isSelected = selectedIds.includes(item.product.id);
                   const price = item.product.price;
-                  const originalPrice = item.product.originalPrice || Math.round(price * 1.5);
+                  const originalPrice = item.product.originalPrice ?? Math.round(price * 1.5);
                   const discountPercent =
                     item.product.discount ||
                     Math.round(((originalPrice - price) / originalPrice) * 100);
@@ -414,9 +414,9 @@ export default function CartPage() {
                               <span className="font-black text-emerald-600">
                                 {discountPercent}% OFF
                               </span>
-                              <span className="text-gray-400 line-through">
+                              {originalPrice > price && (<span className="text-gray-400 line-through">
                                 ₹{(originalPrice * item.quantity).toLocaleString("en-IN")}
-                              </span>
+                              </span>)}
                             </div>
                           </div>
                         </div>
@@ -557,7 +557,19 @@ export default function CartPage() {
 
                 {/* Checkout Primary Button (Blue / Indigo as in Image 1 & 2) */}
                 <button
-                  onClick={() => setIsOrderPlaced(true)}
+                  onClick={() => {
+                    const prefix = "seller-listing-";
+                    if (selectedItems.some(item => !item.product.id.startsWith(prefix))) {
+                      if (selectedItems.some(item => item.product.id.startsWith(prefix))) {
+                        window.alert("Check out published seller listings separately from sample cart items.");
+                        return;
+                      }
+                      setIsOrderPlaced(true);
+                      return;
+                    }
+                    const lines = selectedItems.map(item => ({ id: item.product.id.slice(prefix.length), quantity: item.quantity }));
+                    location.assign("/checkout?cart=1&items=" + encodeURIComponent(JSON.stringify(lines)));
+                  }}
                   disabled={selectedCount === 0}
                   className={`w-full py-3.5 rounded-xl text-white font-black text-sm shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer ${
                     selectedCount === 0

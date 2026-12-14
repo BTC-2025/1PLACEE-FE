@@ -14,6 +14,7 @@ export interface Product {
   description?: string;
   tag?: string;
   inStock: boolean;
+  stock?: number;
   isPrimeEligible?: boolean;
   deliveryDate?: string;
 }

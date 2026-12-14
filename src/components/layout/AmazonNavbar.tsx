@@ -244,9 +244,9 @@ export const AmazonNavbar: React.FC = () => {
     <>
       <header className="sticky top-0 z-50 w-full select-none text-xs font-sans shadow-xs">
         {/* Tier 1: Top Navbar (64px height, #004aad, glassmorphism) */}
-        <div className="bg-[#004aad] pl-4 sm:pl-4 pr-2 sm:pr-2 py-2 flex items-center justify-between h-[64px] sm:h-[64px] border-b border-[#0a0b6e] relative">
+        <div className="bg-[#004aad] pl-4 sm:pl-4 pr-2 sm:pr-2 py-2 flex items-center justify-between max-lg:flex-wrap max-lg:gap-y-1 lg:h-[64px] border-b border-[#0a0b6e] relative">
           {/* Left Group: 1PLACEE Logo + Location with Name */}
-          <div className="flex items-center gap-3.5 sm:gap-4 shrink-0 z-10">
+          <div className="flex items-center gap-1 sm:gap-4 max-lg:w-full max-lg:justify-between lg:shrink-0 z-10">
             {/* 1PLACEE Logo - increased height */}
             <Link
               href="/"
@@ -422,7 +422,7 @@ export const AmazonNavbar: React.FC = () => {
           })()}
 
           {/* Right Group: Search Box + Bell Notification + Wishlist + Orders + Cart + Profile - compact width, icons intact */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 z-20">
+          <div className="flex items-center gap-1 sm:gap-1.5 max-lg:w-full max-lg:justify-between lg:shrink-0 z-20">
             {/* Search Box: Expands slightly leftwards, no close icon, click outside to hide, form submit for universal search */}
             <div ref={searchContainerRef} className="relative flex items-center">
               {isSearchOpen ? (
@@ -639,7 +639,7 @@ export const AmazonNavbar: React.FC = () => {
                   <User className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex flex-col text-left leading-tight  sm:flex">
-                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px]">Vinothkumar</span>
+                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px] max-lg:hidden">Vinothkumar</span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-white transition-all duration-200" />
               </button>
