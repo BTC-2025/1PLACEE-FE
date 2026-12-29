@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HERO_BANNER_SLIDES, ROUND_SUB_CATEGORIES } from "@/data/heroBannerData";
 
-export const HeroBannerWithRoundCategories: React.FC = () => {
+export const HeroBannerWithRoundCategories: React.FC<{ hideBanner?: boolean }> = ({ hideBanner = false }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const roundScrollRef = useRef<HTMLDivElement>(null);
   const isHoveredRef = useRef(false);
@@ -72,6 +72,7 @@ export const HeroBannerWithRoundCategories: React.FC = () => {
   return (
     <div className="w-full space-y-3 select-none">
       {/* ================= 1. BANNER CAROUSEL WITH SLIGHT LEFT & RIGHT SPACE ================= */}
+      {!hideBanner && (
       <div className="w-full px-2.5 sm:px-4 lg:px-6 max-w-[1530px] mx-auto pt-0.5 sm:pt-0.5">
         <div className="relative w-full overflow-hidden shadow-xs hover:shadow-md transition-shadow duration-300 rounded-2xl border border-gray-200/70 bg-white">
           <Link href={slide.href} className="block w-full cursor-pointer relative group">
@@ -115,6 +116,7 @@ export const HeroBannerWithRoundCategories: React.FC = () => {
           </div>
         </div>
       </div>
+      )}
 
       {/* ================= 2. ROUND SUB-CATEGORIES (ALIGNED WITH BANNER) ================= */}
       <div className="w-full px-2.5 sm:px-4 lg:px-6 max-w-[1530px] mx-auto">

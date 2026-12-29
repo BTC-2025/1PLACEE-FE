@@ -1,4 +1,5 @@
 "use client";
+import { accountName, localProfile, logoutVersion, logout, startLogin } from "@/lib/localProfile";
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -22,6 +23,7 @@ import {
 import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import { useQuickSidebarStore } from "@/stores/quickSidebarStore";
+import { sellerCatalogUrl } from "@/lib/sellerListing";
 
 // Subnav categories & links from second image with scroll navigation
 const SUB_NAV_LINKS = [
@@ -47,51 +49,75 @@ const SUB_NAV_LINKS = [
 ];
 
 export const AmazonNavbar: React.FC = () => {
+  const topBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = topBar.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--retail-bar-height", bar.offsetHeight + "px");
+    });
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--retail-bar-height");
+    };
+  }, []);
   const router = useRouter();
   const pathname = usePathname();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [displayName, setDisplayName] = useState("");
+  const [displayEmail, setDisplayEmail] = useState("");
+  useEffect(() => {
+    const checkLogout = () => {
+      if (logoutVersion() !== (localStorage.getItem("last-logout") || "")) logout();
+    };
+    checkLogout();
+    window.addEventListener("focus", checkLogout);
+    setDisplayName(accountName());
+    setDisplayEmail(localStorage.getItem("account-email-" + localProfile()) || "");
+    const sync = (event: StorageEvent) => {
+      if (event.key === "1placee_logged_in" || event.key === "local-profile") location.reload();
+    };
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("storage", sync); window.removeEventListener("focus", checkLogout); };
+  }, []);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isLocationOpen, setIsLocationOpen] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState("Chennai, TN");
   const [locationSearch, setLocationSearch] = useState("");
   const [notifFilter, setNotifFilter] = useState<"all" | "unread">("all");
-  const [notifications, setNotifications] = useState([
-    {
-      id: "n1",
-      title: "Order Shipped",
-      desc: "Fissman Frying Pan 26cm is out for delivery tomorrow.",
-      time: "10m ago",
-      unread: true,
-      href: "/orders",
-    },
-    {
-      id: "n2",
-      title: "Price Drop Alert",
-      desc: "OnePlus Nord CE4 Lite 5G in your wishlist is now ₹19,999.",
-      time: "1h ago",
-      unread: true,
-      href: "/wishlist",
-    },
-    {
-      id: "n3",
-      title: "Refund Credited",
-      desc: "₹1,004.00 refunded to your UPI for Philips Trimmer.",
-      time: "Yesterday",
-      unread: false,
-      href: "/orders",
-    },
-    {
-      id: "n4",
-      title: "Super Fest Deals Live",
-      desc: "Up to 50% off on Electronics & Kitchen Essentials.",
-      time: "2d ago",
-      unread: false,
-      href: "/categories",
-    },
-  ]);
+  const [notifications, setNotifications] = useState<Array<{
+    id: string; title: string; desc: string; time: string; unread: boolean; href: string;
+  }>>([]);
+
+  useEffect(() => {
+    const base = sellerCatalogUrl.replace(/\/b2c$/, "");
+    fetch(`${base}/notifications/local`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Local-Profile": localProfile() },
+      body: JSON.stringify({ action: "list" }),
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        if (Array.isArray(rows)) {
+          setNotifications(
+            rows.map((n: { id: string; title: string; body: string; createdAt?: string; readAt?: string | null; href?: string | null }) => ({
+              id: n.id,
+              title: n.title,
+              desc: n.body,
+              time: n.createdAt ? new Date(n.createdAt).toLocaleDateString("en-IN") : "",
+              unread: !n.readAt,
+              href: n.href || "/orders",
+            })),
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [mounted, setMounted] = useState(false);
   const items = useCartStore((state) => state.items);
   const toggleCart = useCartStore((state) => state.toggleCart);
@@ -227,7 +253,7 @@ export const AmazonNavbar: React.FC = () => {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/categories?q=${encodeURIComponent(searchQuery.trim())}`);
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       setIsSearchOpen(false);
     }
   };
@@ -242,9 +268,9 @@ export const AmazonNavbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full select-none text-xs font-sans shadow-xs">
+      <header className="sticky top-0 z-50 w-full max-w-full overflow-x-clip select-none text-xs font-sans shadow-xs">
         {/* Tier 1: Top Navbar (64px height, #004aad, glassmorphism) */}
-        <div className="bg-[#004aad] pl-4 sm:pl-4 pr-2 sm:pr-2 py-2 flex items-center justify-between max-lg:flex-wrap max-lg:gap-y-1 lg:h-[64px] border-b border-[#0a0b6e] relative">
+        <div ref={topBar} className="bg-[#004aad] pl-4 sm:pl-4 pr-2 sm:pr-2 py-2 flex items-center justify-between max-lg:flex-wrap max-lg:gap-y-1 lg:h-[64px] border-b border-[#0a0b6e] relative">
           {/* Left Group: 1PLACEE Logo + Location with Name */}
           <div className="flex items-center gap-1 sm:gap-4 max-lg:w-full max-lg:justify-between lg:shrink-0 z-10">
             {/* 1PLACEE Logo - increased height */}
@@ -495,9 +521,15 @@ export const AmazonNavbar: React.FC = () => {
                     {unreadNotifCount > 0 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
-                        }
+                        onClick={() => {
+                          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+                          const base = sellerCatalogUrl.replace(/\/b2c$/, "");
+                          void fetch(`${base}/notifications/local`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json", "X-Local-Profile": localProfile() },
+                            body: JSON.stringify({ action: "read_all" }),
+                          }).catch(() => {});
+                        }}
                         className="text-[11px] font-bold text-[#004aad] hover:underline cursor-pointer"
                       >
                         Mark all read
@@ -541,6 +573,12 @@ export const AmazonNavbar: React.FC = () => {
                                 item.id === n.id ? { ...item, unread: false } : item
                               )
                             );
+                            const base = sellerCatalogUrl.replace(/\/b2c$/, "");
+                            void fetch(`${base}/notifications/local`, {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json", "X-Local-Profile": localProfile() },
+                              body: JSON.stringify({ action: "read", id: n.id }),
+                            }).catch(() => {});
                             setIsNotifOpen(false);
                           }}
                           className={`block px-4 py-3 transition hover:bg-gray-50 ${n.unread ? "bg-blue-50/50" : "bg-white"
@@ -630,7 +668,7 @@ export const AmazonNavbar: React.FC = () => {
             {/* Profile with Icon + Name + Dropdown - compact padding */}
             <div ref={profileMenuRef} className="relative">
               <button
-                onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                onClick={() => displayName === "Sign in" ? startLogin() : setIsProfileMenuOpen(!isProfileMenuOpen)}
                 aria-label="Profile"
                 style={{ height: "33.6px" }}
                 className={`topnav-glass-btn group flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border shadow-sm cursor-pointer select-none ${isProfileMenuOpen ? "is-active" : ""}`}
@@ -639,7 +677,7 @@ export const AmazonNavbar: React.FC = () => {
                   <User className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex flex-col text-left leading-tight  sm:flex">
-                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px] max-lg:hidden">Vinothkumar</span>
+                  <span className="font-bold text-sm sm:text-sm text-white max-w-[85px] max-lg:hidden">{displayName}</span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-white transition-all duration-200" />
               </button>
@@ -668,10 +706,10 @@ export const AmazonNavbar: React.FC = () => {
                     </div>
 
                     <p className="text-base font-black text-slate-900 leading-tight">
-                      Vinoth
+                      {displayName}
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      vinothkumar@1place.in
+                      {displayEmail}
                     </p>
 
                     <Link
@@ -688,7 +726,7 @@ export const AmazonNavbar: React.FC = () => {
                   <div className="py-2 border-b border-slate-100">
                     <button
                       type="button"
-                      onClick={() => setIsProfileMenuOpen(false)}
+                      onClick={startLogin}
                       className="w-full px-5 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-3 cursor-pointer transition"
                     >
                       <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -702,7 +740,7 @@ export const AmazonNavbar: React.FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => setIsProfileMenuOpen(false)}
+                      onClick={() => logout(true)}
                       className="w-full px-5 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-3 cursor-pointer transition"
                     >
                       <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -718,7 +756,7 @@ export const AmazonNavbar: React.FC = () => {
                   <div className="py-2">
                     <button
                       type="button"
-                      onClick={() => setIsProfileMenuOpen(false)}
+                      onClick={() => logout()}
                       className="w-full px-5 py-2.5 text-center text-xs font-black text-rose-600 hover:bg-rose-50 flex items-center justify-center gap-2 cursor-pointer transition"
                     >
                       <svg className="w-4 h-4 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -857,7 +895,7 @@ export const AmazonNavbar: React.FC = () => {
               {/* User Greeting */}
               <div className="bg-[#1559ac] text-white p-4 flex items-center gap-3">
                 <User className="w-7 h-7 bg-white/20 p-1 rounded-full" />
-                <span className="font-bold text-base">Hello, Vinothkumar</span>
+                <span className="font-bold text-base">Hello, {displayName}</span>
               </div>
 
               <div className="p-4 space-y-4 text-xs font-semibold">

@@ -39,7 +39,7 @@ export function ListingActions({ listing, compact = false, quantity = 1, fullWid
       onClick={() => inCart ? removeFromCart(id) : addToCart(product, 1)}
       className={"inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-blue-700 focus-visible:outline-offset-2 " +
         (inCart ? "bg-blue-700 text-white hover:bg-blue-800" : "bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40")}>
-      {inCart ? <Check className="h-4 w-4" aria-hidden="true" /> : <ShoppingCart className="h-4 w-4" aria-hidden="true" />}
+      <ShoppingCart className="h-4 w-4" aria-hidden="true" />
     </button>
   );
   const cart = added && inCart ? (

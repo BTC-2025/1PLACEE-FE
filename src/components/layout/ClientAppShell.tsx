@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { AmazonNavbar } from "@/components/layout/AmazonNavbar";
 import { AmazonFooter } from "@/components/layout/AmazonFooter";
 import { PageContentWrapper } from "@/components/layout/PageContentWrapper";
+import { ShopperSync } from "@/components/ShopperSync";
 import { useQuickSidebarStore } from "@/stores/quickSidebarStore";
 import { useCartStore } from "@/stores/cartStore";
 
@@ -76,6 +77,7 @@ export const ClientAppShell: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <>
+      <ShopperSync />
       <AmazonNavbar />
       <PageContentWrapper>
         {children}

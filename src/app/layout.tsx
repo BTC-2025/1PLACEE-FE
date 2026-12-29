@@ -7,12 +7,10 @@ export const metadata: Metadata = {
   description: "1PLACE.in: Online Shopping India - Buy mobiles, laptops, cameras, books, watches, apparel, shoes and e-Gift Cards. Free Shipping & Cash on Delivery Available.",
   icons: {
     icon: [
-      { url: "/favicon-32x32.png?v=5", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png?v=5", sizes: "16x16", type: "image/png" },
-      { url: "/favicon.png?v=5", type: "image/png" },
+      { url: "/favicon.png", sizes: "any", type: "image/png" },
     ],
-    shortcut: "/favicon.ico?v=5",
-    apple: "/apple-touch-icon.png?v=5",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
   },
 };
 
@@ -21,16 +19,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="/favicon.ico?v=5" sizes="any" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=5" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=5" />
-        <link rel="shortcut icon" href="/favicon.ico?v=5" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="shortcut icon" type="image/png" href="/favicon.png" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
       </head>
-      <body className="antialiased min-h-screen flex flex-col bg-[#fafafa] text-[#0F1111] overflow-x-hidden relative">
+      <body className="antialiased min-h-screen flex flex-col bg-[#fafafa] text-[#0F1111] overflow-x-clip relative">
         <ClientAppShell>
           {children}
         </ClientAppShell>

@@ -15,22 +15,22 @@ export function Choices({ listing }: Props) {
       {summary.total} verified ratings
     </a>}
     {!!listing.variants?.length && <section className="mt-4">
-      <h2 className="text-sm font-semibold">Colour &middot; {listing.variants[0].colour}</h2>
+      <h2 className="text-sm font-semibold">Colour &middot; {listing.variants.find(v => v.id === listing.id)?.colour ?? "Select"}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        {listing.variants.map(v => <Link key={v.id} href={listingHref(v.id)} aria-current={v.id === listing.id ? "page" : undefined}
+        {[...listing.variants].sort((a, b) => a.colour.localeCompare(b.colour)).map(v => <Link key={v.id} scroll={false} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && window.matchMedia("(max-width: 1023px)").matches) window.scrollTo({ top: 0, behavior: "instant" }); }} href={listingHref(v.id)} aria-current={v.id === listing.id ? "page" : undefined}
           className="flex max-w-full items-center gap-2 rounded-xl border border-slate-200 p-2 text-sm hover:border-blue-400 aria-[current=page]:border-blue-700 aria-[current=page]:bg-blue-50">
-          <img alt="" src={listingImage(v.id)} className="size-10 rounded-lg object-contain" />
-          {v.colour}{!v.stock && " (sold out)"}
+          <img alt="" src={listingImage(v.id)} className="size-12 rounded-lg bg-white object-contain" />
+          <span className="min-w-0 break-words">{v.colour}{!v.stock && " (sold out)"}
+              {v.inclusivePaise != null && <strong className="block text-xs">{formatPrice(v.inclusivePaise)}</strong>}</span>
         </Link>)}
       </div>
     </section>}
   </>;
 }
 
-export function PurchaseInfo({ listing }: Props) {
+export function DeliveryCheck({ listing }: Props) {
   const [result, setResult] = useState("");
   const [busy, setBusy] = useState(false);
-  const seller = listing.seller;
   async function check(pin: string) {
     setBusy(true);
     setResult("");
@@ -45,11 +45,6 @@ export function PurchaseInfo({ listing }: Props) {
     } finally { setBusy(false); }
   }
   return <div className="mt-4 space-y-4 text-sm">
-    {listing.offers?.map((offer, index) => <details key={index} className="rounded-xl bg-indigo-50 p-4">
-      <summary className="cursor-pointer font-semibold text-indigo-900"><BadgePercent className="mr-2 inline size-5" />{offer.label}</summary>
-      <p className="mt-2">{offer.terms}</p>
-      <p className="mt-1 text-xs">Valid until {new Date(offer.expires).toLocaleString("en-IN")}</p>
-    </details>)}
     {listing.stock > 0 && <form onSubmit={event => {
       event.preventDefault();
       void check(String(new FormData(event.currentTarget).get("pin")));
@@ -61,6 +56,18 @@ export function PurchaseInfo({ listing }: Props) {
       </div>
       <p role="status" className="mt-1 text-slate-600">{result}</p>
     </form>}
+  </div>;
+}
+
+export function PurchaseInfo({ listing }: Props) {
+  const seller = listing.seller;
+  if (!seller && !listing.offers?.length) return null;
+  return <div className="mt-4 space-y-3 text-sm">
+    {listing.offers?.map((offer, index) => <details key={index} className="rounded-xl bg-indigo-50 p-4">
+      <summary className="cursor-pointer font-semibold text-indigo-900"><BadgePercent className="mr-2 inline size-5" />{offer.label}</summary>
+      <p className="mt-2">{offer.terms}</p>
+      <p className="mt-1 text-xs">Valid until {new Date(offer.expires).toLocaleString("en-IN")}</p>
+    </details>)}
     {seller && <div className="flex flex-wrap items-center gap-2"><Store size={17} /> Sold by <strong>{seller.name}</strong>
       <span className="text-slate-600">{seller.total ? seller.rating + " ★ · " + seller.total + " seller ratings" : "No seller ratings yet"}</span>
     </div>}
@@ -73,7 +80,7 @@ export function Feedback({ listing }: Props) {
   const reviews = listing.reviews ?? [];
   const ad = listing.sponsored;
   return <>
-    <section id="reviews" className="mt-6 scroll-mt-48 rounded-3xl bg-white p-5 shadow-sm sm:p-8">
+    <section id="reviews" className={"mt-6 scroll-mt-48 rounded-3xl bg-white p-5 shadow-sm " + (reviews.length ? "sm:p-8" : "sm:px-8")}>
       <h2 className="flex items-center gap-2 text-xl font-bold"><Star className="text-blue-700" />Ratings &amp; reviews</h2>
       <p className="mt-2 text-sm text-slate-600">{reviews.length ? reviews[0].rating + " out of 5 · " + reviews[0].total + " verified ratings" : "No verified reviews yet"}</p>
       <details className="my-4">

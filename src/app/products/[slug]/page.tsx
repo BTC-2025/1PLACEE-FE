@@ -32,7 +32,7 @@ export default async function DynamicProductPage({
   if (slug.startsWith(sellerListingPrefix)) {
     const listing = await readSellerListing(slug.slice(sellerListingPrefix.length));
     if (!listing) notFound();
-    return <SellerListingDetail listing={listing} />;
+    return <SellerListingDetail key={listing.id} listing={listing} />;
   }
   return (
     <Suspense fallback={<div>Loading...</div>}>

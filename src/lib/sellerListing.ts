@@ -14,12 +14,13 @@ export type SellerListing = {
 };
 
 export type SellerListingDetails = SellerListing & {
-  variants?: Array<{id: string; colour: string; stock: number}>;
+  variants?: Array<{id: string; colour: string; stock: number; inclusivePaise: number | null}>;
   seller?: {name: string; rating: number | null; total: number};
   reviews?: Array<{stars: number; comment: string; rating: number; total: number}>;
   offers?: Array<{label: string; terms: string; expires: string}>;
   sponsored?: SellerListing | null;
   model?: string | null;
+  discovery?: SellerListing[];
   related?: SellerListing[];
   highlights?: string[];
   dimensions?: Record<string, string>;
@@ -52,5 +53,46 @@ export async function getSellerListing(id: string): Promise<SellerListingDetails
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("Seller listing unavailable");
+  return response.json();
+}
+
+export async function searchSellerListings(
+  q = "",
+  category = "",
+  limit = 24,
+  sort = "relevance",
+  inStockOnly = false,
+) {
+  const params = new URLSearchParams({
+    q,
+    category,
+    limit: String(limit),
+    sort,
+    inStockOnly: String(inStockOnly),
+  });
+  const response = await fetch(`${sellerCatalogUrl}/search?${params.toString()}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error("Search unavailable");
+  return response.json();
+}
+
+export async function getRecommendations(limit = 12) {
+  const response = await fetch(`${sellerCatalogUrl}/recommendations?limit=${limit}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) return [];
+  return response.json();
+}
+
+export async function getCatalogCms(channel: "B2C" | "B2B" | "ALL" = "B2C") {
+  const base = sellerCatalogUrl.replace(/\/b2c$/, "");
+  const response = await fetch(`${base}/cms?channel=${channel}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) return { categories: [], sections: [] };
   return response.json();
 }

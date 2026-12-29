@@ -1,5 +1,6 @@
 "use client";
 
+import { Fulfillment } from "@/components/Fulfillment";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -13,7 +14,7 @@ import {
   FileText,
 } from "lucide-react";
 
-type OrderStatus = "Delivered" | "On the way" | "Cancelled" | "Returned";
+type OrderStatus = "Confirmed" | "Ready for pickup" | "Delivered" | "On the way" | "Cancelled" | "Returned";
 type OrderTab = "orders" | "buy-again" | "not-shipped" | "returns";
 
 interface OrderItem {
@@ -94,8 +95,10 @@ export default function OrdersPage() {
   const [activeTab, setActiveTab] = useState<OrderTab>("orders");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatuses, setSelectedStatuses] = useState<OrderStatus[]>([]);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [selectedYear, setSelectedYear] = useState<string>("all");
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [showSamplePreview, setShowSamplePreview] = useState(false);
 
   const toggleStatus = (status: OrderStatus) => {
     setSelectedStatuses((prev) =>
@@ -109,7 +112,7 @@ export default function OrdersPage() {
   };
 
   const filteredOrders = SAMPLE_ORDERS.filter((ord) => {
-    if (activeTab === "not-shipped" && ord.status !== "On the way") return false;
+    if (activeTab === "not-shipped" && !["Confirmed","Ready for pickup"].includes(ord.status)) return false;
     if (activeTab === "returns" && ord.status !== "Returned" && ord.status !== "Cancelled") return false;
     if (activeTab === "buy-again" && ord.status !== "Delivered") return false;
 
@@ -159,6 +162,7 @@ export default function OrdersPage() {
   return (
     <div className="w-full bg-[#f8fafc] min-h-[85vh] py-6 select-none">
       <div className="max-w-[1320px] mx-auto px-3 sm:px-6 space-y-5">
+
         {/* Breadcrumb */}
         <div className="text-xs text-gray-500 flex items-center gap-1.5">
           <Link href="/" className="hover:text-[#004aad]">Home</Link>
@@ -223,10 +227,14 @@ export default function OrdersPage() {
           </div>
         )}
 
+        <button type="button" aria-expanded={showMobileFilters} aria-controls="order-filters" onClick={() => setShowMobileFilters(value => !value)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#004aad] lg:hidden">
+          {showMobileFilters ? "Hide filters" : "Show filters"}{selectedStatuses.length + Number(selectedYear !== "all") > 0 && " (" + (selectedStatuses.length + Number(selectedYear !== "all")) + ")"}
+        </button>
+
         {/* Main 2-Column Layout: Left Filters + Right Orders List */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Filters Sidebar */}
-          <aside className="lg:col-span-3 bg-white rounded-2xl border border-gray-200 p-4 space-y-5 shadow-2xs">
+          <aside id="order-filters" className={(showMobileFilters ? "block" : "hidden") + " lg:block lg:col-span-3 rounded-2xl border border-gray-200 bg-white p-4 space-y-4"}>
             <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
               <h2 className="text-sm font-black text-gray-900">Filters</h2>
               {(selectedStatuses.length > 0 || selectedYear !== "all") && (
@@ -247,7 +255,7 @@ export default function OrdersPage() {
               <p className="text-[11px] font-black text-gray-500 uppercase tracking-wider">
                 Order Status
               </p>
-              {(["On the way", "Delivered", "Cancelled", "Returned"] as OrderStatus[]).map((st) => (
+              {(["Confirmed", "Ready for pickup", "On the way", "Delivered", "Cancelled", "Returned"] as OrderStatus[]).map((st) => (
                 <label key={st} className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
                   <input
                     type="checkbox"
@@ -266,8 +274,8 @@ export default function OrdersPage() {
               </p>
               {[
                 { id: "all", label: "All Orders" },
-                { id: "2026", label: "2026" },
-                { id: "2025", label: "2025" },
+                ...Array.from(new Set([String(new Date().getFullYear()), String(new Date().getFullYear() - 1), ...SAMPLE_ORDERS.map(order => order.year)])).sort().reverse().map(year => ({ id: year, label: year })),
+
               ].map((yr) => (
                 <label key={yr.id} className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
                   <input
@@ -285,10 +293,22 @@ export default function OrdersPage() {
 
           {/* Right Orders List */}
           <div className="lg:col-span-9 space-y-4">
-            {filteredOrders.length === 0 ? (
+            <Fulfillment mode="track" query={searchQuery} tab={activeTab} year={selectedYear} statuses={selectedStatuses} />
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
+              <span>Live database orders appear above. Sample preview orders are hidden by default.</span>
+              <button
+                type="button"
+                onClick={() => setShowSamplePreview((v) => !v)}
+                className="font-bold text-[#004aad] hover:underline cursor-pointer"
+              >
+                {showSamplePreview ? "Hide sample preview" : "Show sample UI preview"}
+              </button>
+            </div>
+            {showSamplePreview && filteredOrders.length > 0 && <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Sample orders (UI preview only)</h2>}
+            {!showSamplePreview ? null : filteredOrders.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center space-y-3">
                 <Package className="w-10 h-10 text-gray-300 mx-auto" />
-                <p className="text-sm font-bold text-gray-800">No matching orders found</p>
+                <p className="text-sm font-bold text-gray-800">No matching sample orders</p>
                 <Link
                   href="/"
                   className="inline-block px-5 py-2 rounded-full bg-[#004aad] text-white text-xs font-bold"

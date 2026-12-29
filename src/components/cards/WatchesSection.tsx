@@ -2,16 +2,22 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Heart, Star, ShoppingCart } from "lucide-react";
-import { WATCHES_PRODUCTS } from "@/data/watchesData";
-import { useWishlistStore } from "@/stores/wishlistStore";
-import { toWishlistProduct } from "@/lib/wishlistHelper";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { SellerCard } from "../SellerCatalog";
+import { sellerCatalogUrl, type SellerListing } from "@/lib/sellerListing";
 
 export const WatchesSection: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { toggleWishlist, isInWishlist } = useWishlistStore();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
+  const [products, setProducts] = useState<SellerListing[]>([]);
+  useEffect(() => {
+    const request = new AbortController();
+    fetch(sellerCatalogUrl + "?category=Watches", { cache: "no-store", signal: request.signal })
+      .then(response => response.ok ? response.json() : [])
+      .then(rows => { if (Array.isArray(rows)) setProducts(rows); })
+      .catch(() => { /* Optional rail stays hidden if the catalog is offline. */ });
+    return () => request.abort();
+  }, []);
+  if (!products.length) return null;
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -21,14 +27,14 @@ export const WatchesSection: React.FC = () => {
   };
 
   return (
-    <div className="w-full space-y-2.5 select-none my-4">
+    <div role="region" aria-label="Watches" className="w-full space-y-2.5 select-none my-4">
       {/* Header with Title on Left and 'View All >' on Right */}
       <div className="flex items-center justify-between">
         <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
           Watches
         </h2>
         <Link
-          href="/products"
+          href="/search?category=Watches"
           className="text-sm font-bold text-gray-800 hover:text-[#1559ac] flex items-center gap-0.5 transition"
         >
           <span>View All</span>
@@ -41,7 +47,7 @@ export const WatchesSection: React.FC = () => {
         
         {/* 1. Left Feature Banner: Luxury Watches Trio Showcase */}
         <Link
-          href="/products"
+          href="/search?category=Watches"
           className="lg:w-[260px] xl:w-[290px] shrink-0 rounded-2xl overflow-hidden group shadow-xs hover:shadow-md transition-all duration-300 border border-blue-100 bg-[#eef5fd] flex items-center justify-center cursor-pointer min-h-[260px] lg:min-h-full"
         >
           <img loading="lazy" decoding="async"
@@ -55,7 +61,7 @@ export const WatchesSection: React.FC = () => {
         <div className="flex-1 rounded-2xl bg-gray-100 p-3 sm:p-4.5 relative flex items-center min-w-0 border border-gray-200">
           
           {/* Left Arrow Button */}
-          <button
+          <button hidden={products.length < 2}
             onClick={() => scroll("left")}
             aria-label="Previous Watches"
             className="absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-14 sm:w-9 sm:h-16 bg-white/95 hover:bg-white text-gray-700 rounded-lg flex items-center justify-center shadow-md z-20 border border-gray-200/80 transition cursor-pointer"
@@ -68,96 +74,15 @@ export const WatchesSection: React.FC = () => {
             ref={scrollRef}
             className="w-full flex items-stretch gap-3 overflow-x-auto no-scrollbar scroll-smooth px-6 sm:px-8 py-1"
           >
-            {WATCHES_PRODUCTS.map((product) => (
-              <Link
-                key={product.id}
-                href={product.href}
-                className="w-[185px] sm:w-[205px] shrink-0 bg-white rounded-xl p-3 flex flex-col justify-between group shadow-xs hover:shadow-md transition-all duration-200 relative border border-gray-100 cursor-pointer overflow-hidden"
-              >
-                {/* Top Right Corner Wishlist Heart Icon */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    toggleWishlist(toWishlistProduct(product));
-                  }}
-                  aria-label="Add to wishlist"
-                  className={`absolute top-2.5 right-2.5 transition cursor-pointer z-10 p-1 ${
-                    (mounted && isInWishlist(product.id)) ? "text-red-500" : "text-gray-400 hover:text-red-500"
-                  }`}
-                >
-                  <Heart className={`w-4 h-4 stroke-[1.8] ${(mounted && isInWishlist(product.id)) ? "fill-red-500" : ""}`} />
-                </button>
-
-                {/* Product Watch Device Image Area */}
-                <div className="w-full h-36 sm:h-40 flex items-center justify-center my-1 pt-1 px-1 relative">
-                  <img loading="lazy" decoding="async"
-                    src={product.image}
-                    alt={product.name}
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs"
-                  />
-
-                  {/* Rating Pill overlaid on bottom-left of image area */}
-                  {product.rating && (
-                    <div className="absolute bottom-0 left-0 bg-white/95 border border-gray-100 shadow-xs rounded-sm px-1.5 py-0.5 flex items-center gap-1 text-[10px] text-gray-700 font-semibold z-10">
-                      <Star className="w-2.5 h-2.5 fill-amber-400 stroke-amber-500 inline" />
-                      <span className="font-bold text-gray-900">{product.rating}</span>
-                      <span className="text-gray-400">| ({product.reviews})</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Details */}
-                <div className="space-y-1.5 mt-2 relative">
-                  {/* Product Title */}
-                  <h3 className="text-xs text-gray-800 font-medium leading-snug line-clamp-2 min-h-[32px]">
-                    {product.name}
-                  </h3>
-
-                  {/* Main Price in Indian Rupee */}
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-sm sm:text-base font-black text-gray-950">
-                      {product.price}
-                    </span>
-                  </div>
-
-                  {/* Original Price & Discount */}
-                  <div className="flex items-baseline gap-1.5 text-[10px] sm:text-[11px] leading-none">
-                    <span className="text-gray-400 line-through">
-                      {product.originalPrice}
-                    </span>
-                    <span className="font-bold text-[#14833c]">
-                      {product.discount}
-                    </span>
-                  </div>
-
-                  {/* Bottom Row: Green Saved Pill + Circular Cart Icon */}
-                  <div className="pt-1.5 flex items-center justify-between gap-1">
-                    <span className="inline-block bg-[#e5f9db] text-[#1e6924] text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-sm line-clamp-1">
-                      {product.savedText}
-                    </span>
-
-                    {/* Circular Cart Icon Button */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      aria-label="Add to cart"
-                      className="w-7 h-7 rounded-full bg-[#f1f3f7] hover:bg-[#1559ac] text-gray-700 hover:text-white flex items-center justify-center transition cursor-pointer shadow-xs shrink-0"
-                    >
-                      <ShoppingCart className="w-3.5 h-3.5 stroke-[2.2]" />
-                    </button>
-                  </div>
-                </div>
-              </Link>
+            {products.map(product => (
+              <div key={product.id} className="w-44 shrink-0">
+                <SellerCard product={product} />
+              </div>
             ))}
           </div>
 
           {/* Right Arrow Button */}
-          <button
+          <button hidden={products.length < 2}
             onClick={() => scroll("right")}
             aria-label="Next Watches"
             className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-14 sm:w-9 sm:h-16 bg-white/95 hover:bg-white text-gray-700 rounded-lg flex items-center justify-center shadow-md z-20 border border-gray-200/80 transition cursor-pointer"

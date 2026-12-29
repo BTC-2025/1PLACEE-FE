@@ -17,26 +17,7 @@ interface CartStore {
 export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
-      items: [
-        {
-          product: {
-            id: "adidas-grand-court-alpha",
-            title: "Adidas - Grand Court Alpha Shoes",
-            name: "Adidas - Grand Court Alpha Shoes",
-            description: "Classic court styling with cloudfoam comfort and premium leather upper",
-            price: 2200,
-            originalPrice: 3999,
-            discount: 45,
-            rating: 4.8,
-            reviewsCount: 384,
-            imageUrl: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
-            image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
-            category: "shoes",
-            inStock: true,
-          },
-          quantity: 1,
-        },
-      ],
+      items: [],
       isCartOpen: false,
 
       addToCart: (product: Product, quantity = 1) => {

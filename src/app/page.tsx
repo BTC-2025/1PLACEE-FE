@@ -1,6 +1,8 @@
 "use client";
 
 import { SellerCatalog } from "@/components/SellerCatalog";
+import { HomepageCmsBanner } from "@/components/HomepageCmsBanner";
+import { RetailSection1Preview } from "@/components/RetailSection1Preview";
 
 import React from "react";
 import dynamic from "next/dynamic";
@@ -81,11 +83,15 @@ const CategoryRowSections = dynamic(
 export default function Home() {
   return (
     <div className="w-full relative pb-8 select-none">
-      {/* 1. Full-Screen Edge-to-Edge Hero Banner & Round Subcategories - Renders instantly */}
-      <HeroBannerWithRoundCategories />
+      {/* 1. Approved Section 1 Redesign (Full-Bleed Photographic Hero Carousel + 2x2 Promo Bento) */}
+      <RetailSection1Preview />
+
+      {/* 2. Round Subcategories Strip (old duplicate hero banner suppressed) */}
+      <HeroBannerWithRoundCategories hideBanner />
 
       {/* 2. Main Page Grid Sections wrapped in standard responsive container */}
       <div className="w-full px-2 sm:px-3.5 max-w-[1500px] mx-auto space-y-4 mt-2">
+          <HomepageCmsBanner channel="B2C" />
           <SellerCatalog />
         {/* Modern 3-Column Deals Grid */}
         <ModernDealsGridSection />

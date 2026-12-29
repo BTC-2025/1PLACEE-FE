@@ -41,7 +41,7 @@ export function DynamicProductClient({ slug }: { slug: string }) {
   const qImage = searchParams.get("image") || "/banners/noon-iphone-main.png";
   const qCategory = searchParams.get("category") || "Groceries";
 
-  const product: UniversalProduct =
+  const product: UniversalProduct | null =
     ALL_PRODUCTS[slug] ||
     (qName
       ? {
@@ -76,7 +76,26 @@ export function DynamicProductClient({ slug }: { slug: string }) {
             { label: "Seller", value: "1PLACEE Official" },
           ],
         }
-      : ALL_PRODUCTS["apple-iphone-18-pro"]);
+      : null);
+
+  if (!product) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
+        <h1 className="text-2xl font-black text-slate-900">Product Unavailable</h1>
+        <p className="text-sm text-slate-600">
+          This product listing could not be found or is no longer available.
+        </p>
+        <div className="flex justify-center gap-3 pt-2">
+          <Link href="/search" className="rounded-xl bg-[#004aad] px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800">
+            Browse Products
+          </Link>
+          <Link href="/" className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
+            Back to Home
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   const isMobile =
     product.category.toLowerCase().includes("mobile") ||

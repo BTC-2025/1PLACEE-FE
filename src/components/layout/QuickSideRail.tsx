@@ -273,7 +273,7 @@ export const QuickSideRail: React.FC = () => {
     <aside
       aria-label="Quick Tools Sidebar"
       style={{ backgroundColor: backgroundColor || "#ffffff" }}
-      className={`fixed right-0 top-[64px] bottom-0 w-[60px] sm:w-[62px] border-l ${isDarkRail ? "border-slate-800" : "border-[#d0e5fb]"
+      className={`fixed right-0 top-[var(--retail-bar-height,64px)] bottom-0 w-[60px] sm:w-[62px] border-l ${isDarkRail ? "border-slate-800" : "border-[#d0e5fb]"
         } shadow-[-4px_0_15px_rgba(0,0,0,0.08)] z-50 flex flex-col items-center select-none transition-transform duration-300 ease-in-out ${isSidebarOpen ? "translate-x-0" : "translate-x-full pointer-events-none"
         }`}
     >

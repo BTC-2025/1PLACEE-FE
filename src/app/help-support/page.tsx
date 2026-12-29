@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -95,6 +96,15 @@ export default function HelpSupportPage() {
   const [orderId, setOrderId] = useState("");
   const [message, setMessage] = useState("");
   const [ticketId, setTicketId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const order = params.get("order");
+    if (!order) return;
+    setOrderId(order);
+    if (params.get("intent") === "return") setSubject("Return or replacement request");
+    if (window.location.hash === "#contact-support") document.getElementById("contact-support")?.scrollIntoView();
+  }, []);
 
   const filteredFaqs = FAQS.filter((f) => {
     const matchesCat = selectedCat === "all" || f.cat === selectedCat;
@@ -276,7 +286,7 @@ export default function HelpSupportPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form id="contact-support" onSubmit={handleSubmit} className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">Topic *</label>
                 <select
